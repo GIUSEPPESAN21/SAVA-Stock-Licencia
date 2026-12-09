@@ -4,7 +4,7 @@ Guía corta, en español sencillo, de lo que puede hacer cada rol en la
 aplicación.
 
 > **Demo de SAVA.** Esta es la demostración de SAVA Stock Licencia con un negocio ficticio
-> («Boutique Demo»). Entre con `admin.demo` (dueño/a) o `vendedora.demo` (vendedor/a), clave `Demo-12345`.
+> («Demo SAVA Licencia»). Entre con `admin.demo` (dueño/a) o `vendedora.demo` (vendedor/a), clave `Demo-12345`.
 
 ---
 

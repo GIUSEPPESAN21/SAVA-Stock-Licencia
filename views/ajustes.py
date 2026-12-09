@@ -105,7 +105,7 @@ def render(ctx: ViewContext) -> None:
 def _tab_negocio(ctx: ViewContext) -> None:
     guia("ajustes_negocio")
     storage = ctx.storage
-    nombre_actual = storage.get_config(CLAVE_NEGOCIO_NOMBRE, "Boutique Demo") or "Boutique Demo"
+    nombre_actual = storage.get_config(CLAVE_NEGOCIO_NOMBRE, "Demo SAVA Licencia") or "Demo SAVA Licencia"
     # Si `negocio_whatsapp` todavía no se ha guardado nunca desde este
     # formulario (instalación nueva sembrada solo por scripts/seed_db.py),
     # usa `telefono_whatsapp` como valor por defecto para no mostrar el

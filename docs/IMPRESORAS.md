@@ -1,4 +1,4 @@
-# Impresoras y lector de códigos — Boutique Demo
+# Impresoras y lector de códigos — Demo SAVA Licencia
 
 Equipos del local (fotos del 2026-11-13):
 
@@ -78,7 +78,7 @@ Inventario → Etiquetas → "Ajustar medidas" (por defecto 32 × 25 mm,
 1. Compartir la impresora de etiquetas en Windows con el nombre `ETIQUETAS`.
 2. App → Etiquetas → "Avanzado" → Descargar archivo TSPL (`.prn`).
 3. En una ventana de comandos (cmd):
-   `copy /b "%USERPROFILE%\Downloads\etiquetas_boutique_demo.prn" \\localhost\ETIQUETAS`
+   `copy /b "%USERPROFILE%\Downloads\etiquetas_demo_sava_licencia.prn" \\localhost\ETIQUETAS`
 4. Si sale en negativo (fondo negro), marcar "Invertir blanco/negro" y repetir.
    Si no imprime nada, la impresora podría no tener modo TSPL: quedarse con el PDF.
 

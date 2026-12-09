@@ -88,7 +88,7 @@ def _fecha_legible(venta) -> str:
 def generar_imagen_recibo(
     venta,
     *,
-    nombre_negocio: str = "Boutique Demo · Bolsos & Accesorios",
+    nombre_negocio: str = "Demo SAVA Licencia · Bolsos & Accesorios",
     mensaje: str = "¡Gracias por tu compra!",
     vendedor: str | None = None,
     ancho_papel_mm: int = 80,

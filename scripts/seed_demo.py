@@ -626,7 +626,7 @@ def _exigir_modo_demo() -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Genera un libro de demostración 100% ficticio para Boutique Demo.")
+    parser = argparse.ArgumentParser(description="Genera un libro de demostración 100% ficticio para Demo SAVA Licencia.")
     parser.add_argument("--output", default=str(RUTA_DEMO_POR_DEFECTO), help="Ruta del .xlsx de salida (debe quedar bajo demo/).")
     parser.add_argument("--dias", type=int, default=90)
     parser.add_argument("--ventas-por-dia", type=int, default=40)

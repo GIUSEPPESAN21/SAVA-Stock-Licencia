@@ -2,7 +2,7 @@
 
 Demostración pública del plan **SAVA Stock · licencia todo incluido** de **SAVA Software**: inventario,
 punto de venta y análisis con **usuarios por rol** (administrador y vendedora), trazabilidad entre
-usuarios, cierre de mes y etiquetas. Usa un negocio **ficticio** («Boutique Demo – Bolsos y Accesorios»)
+usuarios, cierre de mes y etiquetas. Usa un negocio **ficticio** («Demo SAVA Licencia – Bolsos y Accesorios»)
 con marca de ejemplo, catálogo inventado y 30 días de ventas simuladas que se renuevan solas cada día.
 
 Es una copia para mostrar a posibles clientes: no contiene datos, nombres, marcas, llaves de pago ni

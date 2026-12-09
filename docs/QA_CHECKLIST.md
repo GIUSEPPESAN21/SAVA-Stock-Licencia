@@ -1,4 +1,4 @@
-# Lista de pruebas en tienda — Boutique Demo
+# Lista de pruebas en tienda — Demo SAVA Licencia
 
 Esta lista es para que el dueño o la persona que atiende la tienda prueben
 el sistema con casos reales de uso, ANTES de usarlo con ventas de verdad.

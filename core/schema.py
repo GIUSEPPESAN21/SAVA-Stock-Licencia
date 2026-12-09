@@ -1,4 +1,4 @@
-"""Esquema de datos de Boutique Demo: una hoja de Excel por tabla.
+"""Esquema de datos de Demo SAVA Licencia: una hoja de Excel por tabla.
 
 CONTRATO CONGELADO — ver docs/CONTRATOS.md. Solo el agente principal
 modifica este archivo. Si un módulo necesita una columna nueva, debe

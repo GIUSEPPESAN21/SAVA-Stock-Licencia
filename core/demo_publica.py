@@ -1,7 +1,7 @@
 """Demo pública de SAVA Stock Licencia (`DEMO_PUBLICA = "si"` en los secrets).
 
 Es la demostración que SAVA muestra a posibles clientes: un negocio
-FICTICIO («Boutique Demo») con usuarios, catálogo y 30 días de ventas
+FICTICIO («Demo SAVA Licencia») con usuarios, catálogo y 30 días de ventas
 inventados por `scripts/seed_demo.py`. Ningún dato real.
 
 - La base vive en su propio repositorio privado (nunca en el de un cliente).
@@ -26,6 +26,8 @@ from core.timeutil import local_date, now_utc
 
 __all__ = [
     "CLAVE_FECHA",
+    "VERSION_DEMO",
+    "marca_del_dia",
     "CLAVE_DEMO",
     "USUARIOS_DEMO",
     "activa",
@@ -36,6 +38,9 @@ __all__ = [
 ]
 
 CLAVE_FECHA = "demo_publica_fecha"
+# Subir este número obliga a rehacer la demo ya publicada aunque sea el mismo día
+# (por ejemplo, cuando cambian el nombre del negocio o los datos de ejemplo).
+VERSION_DEMO = "2"
 # Usuarios y clave que crea `scripts/seed_demo.crear_usuarios_demo` (ficticios, solo para la demo).
 CLAVE_DEMO = "Demo-12345"
 USUARIOS_DEMO: tuple[tuple[str, str], ...] = (
@@ -58,7 +63,12 @@ def necesita_renovar(storage, dia: date) -> bool:
     """Base vacía o demo de otro día."""
     if storage.read_sheet(schema.USUARIOS).empty:
         return True
-    return storage.get_config(CLAVE_FECHA, "") != dia.isoformat()
+    return storage.get_config(CLAVE_FECHA, "") != marca_del_dia(dia)
+
+
+def marca_del_dia(dia: date) -> str:
+    """Lo que se guarda en la configuración: día de la demo y versión de sus datos."""
+    return f"{dia.isoformat()}|v{VERSION_DEMO}"
 
 
 def renovar(storage, dia: date, dias: int = 30, ventas_por_dia: int = 18) -> None:
@@ -79,7 +89,7 @@ def renovar(storage, dia: date, dias: int = 30, ventas_por_dia: int = 18) -> Non
     with storage.transaction() as tx:
         completar_config_faltante(tx)
         seguridad.asegurar_maestro(tx)
-        tx.set_config(CLAVE_FECHA, dia.isoformat())
+        tx.set_config(CLAVE_FECHA, marca_del_dia(dia))
 
 
 def asegurar_demo_del_dia(storage, dia: date | None = None) -> bool:

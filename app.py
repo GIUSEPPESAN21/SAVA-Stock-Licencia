@@ -1,4 +1,4 @@
-"""Demo de SAVA Stock Licencia («Boutique Demo», negocio ficticio) — enrutado y sesión.
+"""Demo de SAVA Stock Licencia («Demo SAVA Licencia», negocio ficticio) — enrutado y sesión.
 
 Propiedad EXCLUSIVA de A5 (SHELL/TEMA/AJUSTES). Este módulo SOLO hace
 enrutado y manejo de sesión: nunca contiene lógica de negocio. Las
@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import html
 import importlib
+from pathlib import Path
 
 import streamlit as st
 
@@ -104,6 +105,10 @@ def construir_storage() -> Storage:
         archive_repo=archive_repo,
         sync_enabled=bool(github_token),
     )
+
+
+_VISTA_SAVA = "sava"
+_LOGO_SAVA_BLANCO = Path(__file__).resolve().parent / "assets" / "brand" / "sava-logo-blanco.png"
 
 
 def es_demo_publica() -> bool:
@@ -269,6 +274,7 @@ def _render_app(storage, sesion: dict) -> None:
             f'<span class="ot-usuario-sidebar__rol">{etiqueta_rol}</span></div>',
             unsafe_allow_html=True,
         )
+        st.badge("Licencia SAVA · todo incluido", icon=":material/verified:", color="green")
 
         if not vistas:
             st.warning("Tu usuario no tiene pantallas asignadas todavía.")
@@ -280,7 +286,7 @@ def _render_app(storage, sesion: dict) -> None:
 
         claves = [v["key"] for v in vistas]
         vista_guardada = st.session_state.get("vista_actual")
-        if vista_guardada not in claves:
+        if vista_guardada not in claves and vista_guardada != _VISTA_SAVA:
             vista_guardada = claves[0]
             st.session_state["vista_actual"] = vista_guardada
 
@@ -306,6 +312,12 @@ def _render_app(storage, sesion: dict) -> None:
                     st.session_state["vista_actual"] = vista["key"]
                     st.session_state["_ot_cerrar_menu_movil"] = True
                     st.rerun()
+            # «Conozca SAVA»: fuera del registro de vistas (máx. 5), visible para todos los roles.
+            if st.button("Conozca SAVA", key="nav_sava", icon=":material/rocket_launch:",
+                         type="primary" if vista_guardada == _VISTA_SAVA else "tertiary", use_container_width=True):
+                st.session_state["vista_actual"] = _VISTA_SAVA
+                st.session_state["_ot_cerrar_menu_movil"] = True
+                st.rerun()
         seleccion = st.session_state["vista_actual"]
 
         st.markdown("<div style='height:0.5rem'></div>", unsafe_allow_html=True)
@@ -320,6 +332,15 @@ def _render_app(storage, sesion: dict) -> None:
 
     if st.session_state.pop("_ot_cerrar_menu_movil", False):
         cerrar_menu_en_movil()
+    if seleccion == _VISTA_SAVA:
+        try:
+            from views import sava_info
+
+            sava_info.render(str(storage.get_config("negocio_nombre", "") or ""), _LOGO_SAVA_BLANCO, acento="#0F766E")
+        except Exception as exc:  # nunca una traza de Python visible (§6)
+            mensaje, _codigo = mensaje_error_amable(exc, contexto="vista:sava")
+            st.error(mensaje)
+        return
     vista = next(v for v in vistas if v["key"] == seleccion)
     usuario = auth.Usuario(
         id=sesion["usuario_id"],

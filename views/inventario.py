@@ -446,7 +446,7 @@ def _tab_importar(ctx: ViewContext, rol: str) -> None:
         "Descargar plantilla (CSV)",
         data=_plantilla_csv_bytes,
         on_click="ignore",
-        file_name="plantilla_inventario_boutique_demo.csv",
+        file_name="plantilla_inventario_demo_sava_licencia.csv",
         mime="text/csv",
         icon=":material/download:",
     )
@@ -652,14 +652,14 @@ def _tab_etiquetas(ctx: ViewContext, rol: str) -> None:
                     items, perfil, invertir=invertir
                 ),
                 on_click="ignore",
-                file_name="etiquetas_boutique_demo.prn",
+                file_name="etiquetas_demo_sava_licencia.prn",
                 mime="application/octet-stream",
                 icon=":material/download:",
             )
 
 
 def etiquetas_pdf_boton(pdf_bytes: bytes) -> None:
-    boton_imprimir_pdf(pdf_bytes, "Imprimir etiquetas", nombre_archivo="etiquetas_boutique_demo.pdf", key="etq_pdf")
+    boton_imprimir_pdf(pdf_bytes, "Imprimir etiquetas", nombre_archivo="etiquetas_demo_sava_licencia.pdf", key="etq_pdf")
 
 
 def _seccion_perfil_etiquetas(ctx: ViewContext, rol: str):

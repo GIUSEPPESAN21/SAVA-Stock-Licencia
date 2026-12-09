@@ -1,5 +1,5 @@
 /*
- * Boutique Demo · theme.css (A5 — SHELL/TEMA/AJUSTES)
+ * Demo SAVA Licencia · theme.css (A5 — SHELL/TEMA/AJUSTES)
  *
  * Único archivo CSS del proyecto (C7). Reglas duras:
  * - SOLO selectores estables: `[data-testid="..."]`, `html`, `body`,
@@ -426,7 +426,7 @@ button:focus-visible {
   font-size: 28px;
 }
 /* Títulos de pantalla en serif clara (Playfair Display), NO en cursiva:
-   la script Great Vibes queda solo para el nombre de marca "Boutique Demo". */
+   la script Great Vibes queda solo para el nombre de marca "Demo SAVA Licencia". */
 .ot-encabezado-pagina__titulo {
   font-family: "Playfair Display", Georgia, serif;
   font-weight: 600;

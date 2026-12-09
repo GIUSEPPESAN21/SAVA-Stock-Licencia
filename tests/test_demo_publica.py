@@ -29,9 +29,20 @@ def test_se_arma_sola_y_se_renueva_cada_dia(tmp_path):
     ventas = s.read_sheet(schema.VENTAS)
     assert len(ventas) > 100
     assert ventas["fecha_hora_utc"].astype(str).str[:10].max() >= "2026-12-09"
-    assert s.get_config("negocio_nombre").startswith("Boutique Demo")
+    assert s.get_config("negocio_nombre").startswith("Demo SAVA Licencia")
 
     assert demo_publica.necesita_renovar(s, date(2026, 12, 10))
     assert demo_publica.asegurar_demo_del_dia(s, date(2026, 12, 10))
     assert len(s.read_sheet(schema.USUARIOS)) == 2  # se vació antes de volver a llenar
-    assert s.get_config(demo_publica.CLAVE_FECHA) == "2026-12-10"
+    assert s.get_config(demo_publica.CLAVE_FECHA) == "2026-12-10|v" + demo_publica.VERSION_DEMO
+
+
+def test_demo_de_version_anterior_se_rehace_el_mismo_dia(tmp_path):
+    s = _storage(tmp_path)
+    dia = date(2026, 12, 9)
+    demo_publica.asegurar_demo_del_dia(s, dia)
+    with s.transaction() as tx:
+        tx.set_config(demo_publica.CLAVE_FECHA, dia.isoformat())  # marca vieja, sin versión
+    assert demo_publica.necesita_renovar(s, dia)
+    assert demo_publica.asegurar_demo_del_dia(s, dia)
+    assert not demo_publica.necesita_renovar(s, dia)

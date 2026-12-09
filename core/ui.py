@@ -520,7 +520,7 @@ def reiniciar_identidad_visual_para_este_rerun() -> None:
 
 
 def encabezado_marca(
-    nombre_negocio: str = "Boutique Demo", *, contexto: str = "pantalla", subtitulo: str | None = None
+    nombre_negocio: str = "Demo SAVA Licencia", *, contexto: str = "pantalla", subtitulo: str | None = None
 ) -> None:
     """Cabecera de marca: logo circular + nombre en Great Vibes, con los
     aros dorados de marca detrás (A3/D1/D2).
@@ -588,7 +588,7 @@ def encabezado_marca(
     )
 
 
-def render_logo(tamano_px: int = 72, *, nombre_archivo: str = "marca-logo.png", alt: str = "Logo de Boutique Demo") -> None:
+def render_logo(tamano_px: int = 72, *, nombre_archivo: str = "marca-logo.png", alt: str = "Logo de Demo SAVA Licencia") -> None:
     """Pinta el logo circular a un tamaño dado, con texto alternativo
     (C8). A3: NUNCA estirar/deformar (se usa `width=`, que conserva la
     proporción 1:1 de un PNG ya cuadrado); por debajo de 56 px usa el
@@ -606,7 +606,7 @@ def render_logo(tamano_px: int = 72, *, nombre_archivo: str = "marca-logo.png", 
 def encabezado_pagina(titulo: str, subtitulo: str | None = None, *, icono: str | None = None) -> None:
     """Encabezado de página — bloque "hero" centrado (C5/D-todas): título
     en Playfair Display 600 (serif clara y legible; la cursiva Great
-    Vibes queda reservada SOLO para el nombre de marca "Boutique Demo", porque
+    Vibes queda reservada SOLO para el nombre de marca "Demo SAVA Licencia", porque
     en títulos de pantalla costaba leerla),
     subtítulo Inter centrado y filete dorado centrado de 96px debajo.
     `icono`, si se da, pinta un círculo rosado con el icono Material

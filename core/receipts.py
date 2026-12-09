@@ -16,7 +16,7 @@ __all__ = ["TELEFONO_PLACEHOLDER", "generar_texto_recibo", "generar_url_whatsapp
 # `telefono_whatsapp` configurado en CONFIG.
 TELEFONO_PLACEHOLDER = "573000000000"
 
-NOMBRE_NEGOCIO = "Boutique Demo · Bolsos y Accesorios"
+NOMBRE_NEGOCIO = "Demo SAVA Licencia · Bolsos y Accesorios"
 
 
 def _obtener(obj, clave: str):

@@ -483,7 +483,7 @@ def _mostrar_recibo(ctx: ViewContext) -> None:
     try:
         pdf_recibo = generar_pdf_recibo(
             venta,
-            nombre_negocio=ctx.storage.get_config("negocio_nombre") or "Boutique Demo · Bolsos & Accesorios",
+            nombre_negocio=ctx.storage.get_config("negocio_nombre") or "Demo SAVA Licencia · Bolsos & Accesorios",
             mensaje=ctx.storage.get_config("negocio_mensaje_recibo") or "¡Gracias por tu compra!",
             vendedor=getattr(ctx.usuario, "nombre", None),
         )

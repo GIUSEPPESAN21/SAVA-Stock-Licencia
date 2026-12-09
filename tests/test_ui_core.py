@@ -127,7 +127,7 @@ def test_inyectar_identidad_visual_no_truena():
 
 
 def test_encabezado_marca_no_truena():
-    ui.encabezado_marca("Boutique Demo")
+    ui.encabezado_marca("Demo SAVA Licencia")
 
 
 def test_pie_de_pagina_usa_el_logo_real_de_sava():

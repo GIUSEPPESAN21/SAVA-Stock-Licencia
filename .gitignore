@@ -42,3 +42,7 @@ Thumbs.db
 
 # Worktrees de subagentes
 .claude/worktrees/
+
+# Respaldos locales de la base (se generan al correr la app)
+*.bak
+SAVA_LICENCIA_DB.xlsx

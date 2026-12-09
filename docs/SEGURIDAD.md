@@ -1,4 +1,4 @@
-# Seguridad — Boutique Demo · Inventario y Ventas
+# Seguridad — Demo SAVA Licencia · Inventario y Ventas
 
 Qué protege la app, cómo, y qué le toca hacer al dueño. Revisión del
 2026-11-13.

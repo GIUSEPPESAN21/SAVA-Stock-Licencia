@@ -1,8 +1,15 @@
 # Cambios
 
+## 1.1.0 · 9-dic-2026
+- Página **Conozca SAVA**: quiénes somos, los tres planes (Basic, Stock y Licencia) con su nivel de funciones,
+  tabla comparativa, servicios y contacto. Sin precios: la cotización va por WhatsApp.
+- Marca «Licencia SAVA · todo incluido» en la barra lateral y logo «SL · SAVA Licencia».
+- La demo publicada se rehace sola cuando cambia la versión de sus datos (nombre «Demo SAVA Licencia»).
+- Se dejó de versionar el respaldo local de la base (`*.bak`).
+
 ## 1.0.0 · 9-dic-2026
-- Demo pública de **SAVA Stock · licencia todo incluido** con un negocio ficticio («Boutique Demo», bolsos y
-  accesorios) y marca de ejemplo (verde azulado y dorado, logo «BD»). Parte del programa de licencia de SAVA,
+- Demo pública de **SAVA Stock · licencia todo incluido** con un negocio ficticio («Demo SAVA Licencia», bolsos y
+  accesorios) y marca de ejemplo (verde azulado y dorado, logo «SL»). Parte del programa de licencia de SAVA,
   sin datos, nombres, marcas, llaves de pago ni contactos de ningún cliente.
 - Se quitaron las páginas de pago con llaves reales, las capturas de pantalla, el robot que mantenía
   activas las apps de clientes y su flujo de GitHub Actions.

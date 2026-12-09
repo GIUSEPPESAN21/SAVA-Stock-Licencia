@@ -23,7 +23,7 @@ BRAND_DIR = Path(__file__).resolve().parent.parent / "assets" / "brand"
 # porque alguien reemplazó el logo de origen (requiere acuerdo del
 # coordinador), no porque el script se haya ejecutado de nuevo con el
 # mismo logo.
-HASH_PIXELES_ORIGINAL = "420851f5da6aef49810527be096f5d9f4307a7f6f6d55efaaae63f04ed25629a"
+HASH_PIXELES_ORIGINAL = "b01f8a83f876e5da6126b7e0cb28eca689dcdcfa1ffb359a6859a70ae577af93"
 
 ARCHIVOS_Y_TAMANOS = {
     "marca-logo-original.png": (690, 690),

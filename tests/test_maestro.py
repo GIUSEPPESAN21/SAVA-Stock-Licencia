@@ -207,7 +207,7 @@ def test_empezar_operacion_real_solo_una_vez_y_conserva_usuarios_reales(storage)
     inventory.crear_producto(storage, "maestro", nombre="Producto que se cargó probando", usuario_id=maestro,
                              costo=1000, precio=2000, stock_inicial=1)
     with storage.transaction() as tx:
-        tx.set_config("negocio_nombre", "Boutique Demo")
+        tx.set_config("negocio_nombre", "Demo SAVA Licencia")
     resumen = inicio_produccion.resumen_a_borrar(storage)
     assert resumen[schema.PRODUCTOS] == 4 and resumen["usuarios de prueba"] == 2
 
@@ -221,7 +221,7 @@ def test_empezar_operacion_real_solo_una_vez_y_conserva_usuarios_reales(storage)
     for hoja in inicio_produccion.HOJAS_A_VACIAR:
         assert storage.read_sheet(hoja).empty, hoja
     assert sorted(storage.read_sheet(schema.USUARIOS)["usuario"]) == ["ISA", "giuseppesan", "socia"]
-    assert storage.get_config("negocio_nombre") == "Boutique Demo"  # la configuración se conserva
+    assert storage.get_config("negocio_nombre") == "Demo SAVA Licencia"  # la configuración se conserva
     assert inicio_produccion.produccion_iniciada(storage)
     assert "iniciar_produccion" in set(seguridad.eventos_recientes(storage, "maestro")["accion"])
 

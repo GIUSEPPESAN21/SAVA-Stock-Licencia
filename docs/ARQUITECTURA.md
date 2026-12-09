@@ -1,4 +1,4 @@
-# Arquitectura — Boutique Demo · Inventario y Ventas
+# Arquitectura — Demo SAVA Licencia · Inventario y Ventas
 
 Documento técnico breve. Para la API congelada de cada módulo, ver
 `docs/CONTRATOS.md`.

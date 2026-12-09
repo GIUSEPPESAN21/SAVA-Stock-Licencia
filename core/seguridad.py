@@ -52,7 +52,7 @@ SESION_MAX_HORAS = 12
 _CLAVES_COMUNES = frozenset(
     {
         "1234567890", "12345678910", "0123456789", "contraseña", "contrasena", "password",
-        "password1", "qwertyuiop", "asdfghjkl", "licencia", "boutique demo", "licencia123",
+        "password1", "qwertyuiop", "asdfghjkl", "licencia", "demo sava licencia", "licencia123",
         "bolsos", "accesorios", "colombia", "buga", "tulua", "administrador", "admin",
         "vendedor", "iloveyou", "abc123", "123456", "111111", "000000", "qwerty",
     }

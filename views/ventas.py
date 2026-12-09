@@ -267,7 +267,7 @@ def _reimprimir_recibo(ctx: ViewContext, venta, items_venta, pagos_venta) -> Non
     try:
         pdf = generar_pdf_recibo(
             datos,
-            nombre_negocio=ctx.storage.get_config("negocio_nombre") or "Boutique Demo · Bolsos & Accesorios",
+            nombre_negocio=ctx.storage.get_config("negocio_nombre") or "Demo SAVA Licencia · Bolsos & Accesorios",
             mensaje=ctx.storage.get_config("negocio_mensaje_recibo") or "¡Gracias por tu compra!",
             vendedor=_texto(venta["vendedor_nombre"]) or None,
         )

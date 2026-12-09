@@ -7,7 +7,7 @@ Hardware real (fotos del local, 2026-11-13):
 - Lector de códigos DigitalPOS USB que funciona como TECLADO: "escribe" el
   código y envía Enter.
 
-Lo que se imprimía antes (etiqueta vieja): "BOUTIQUE DEMO", nombre repetido,
+Lo que se imprimía antes (etiqueta vieja): "DEMO SAVA LICENCIA", nombre repetido,
 fecha y un texto que se salía del borde ("6/00" cortado), barras muy bajas
 con el número "1367" encima de ellas, precio con coma ("$ 98,000"). Diseño
 nuevo, por prioridad: 1) ARTÍCULO (negrita, hasta 2 líneas), 2) CÓDIGO DE

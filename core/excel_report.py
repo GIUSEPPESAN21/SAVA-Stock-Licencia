@@ -1,7 +1,7 @@
 """Exporta un periodo (día/semana/mes) a `.xlsx` con 6 hojas (§7):
 
 Resumen · Ventas · Productos vendidos · Pagos · Devoluciones ·
-Inventario actual — con la paleta de marca de Boutique Demo (primario
+Inventario actual — con la paleta de marca de Demo SAVA Licencia (primario
 `#0F766E`, dorado `#C09860`) en los encabezados.
 
 Los totales de este Excel DEBEN coincidir AL PESO con lo que calcula
@@ -136,7 +136,7 @@ def exportar_periodo_excel(
 
 def _hoja_resumen(wb, tipo: str, fecha_local: date, kpis: dict[str, Any], rol: str) -> None:
     ws = wb.create_sheet("Resumen")
-    ws.cell(row=1, column=1, value=excel_safe(f"Boutique Demo — Análisis ({tipo}) — {fecha_local.isoformat()}")).font = _FONT_TITULO
+    ws.cell(row=1, column=1, value=excel_safe(f"Demo SAVA Licencia — Análisis ({tipo}) — {fecha_local.isoformat()}")).font = _FONT_TITULO
 
     filas = [
         ("Ventas netas", format_cop(kpis["ventas_netas"])),

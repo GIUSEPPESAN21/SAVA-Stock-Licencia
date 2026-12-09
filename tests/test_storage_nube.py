@@ -114,7 +114,7 @@ def _libro_con_admin(tmp_path) -> bytes:
         fila.update(id="U-000001", nombre="Admin", usuario="admin", rol="admin", activo=True,
                     must_change_password=False, session_epoch=1)
         tx.write_sheet(schema.USUARIOS, pd.concat([df, pd.DataFrame([fila])], ignore_index=True))
-        tx.set_config("negocio_nombre", "Boutique Demo")
+        tx.set_config("negocio_nombre", "Demo SAVA Licencia")
     return origen.local_path.read_bytes()
 
 
@@ -124,7 +124,7 @@ def test_servidor_nuevo_sin_archivo_local_descarga_la_base_de_la_nube(tmp_path, 
     st = _storage(tmp_path / "srv" / ARCHIVO)
     usuarios = st.read_sheet(schema.USUARIOS)
     assert list(usuarios["usuario"]) == ["admin"]
-    assert st.get_config("negocio_nombre") == "Boutique Demo"
+    assert st.get_config("negocio_nombre") == "Demo SAVA Licencia"
     assert st.local_path.exists()  # quedó copia local para trabajar
 
 
@@ -136,7 +136,7 @@ def test_regresion_reinicio_no_sobrescribe_los_datos_de_la_nube(tmp_path, gh):
     publicado = gh.libro()
     assert list(publicado["usuarios"]["usuario"]) == ["admin"]  # el admin sigue ahí
     config = dict(zip(publicado["config"]["clave"], publicado["config"]["valor"]))
-    assert config["negocio_nombre"] == "Boutique Demo"
+    assert config["negocio_nombre"] == "Demo SAVA Licencia"
     assert str(config["sesion_minutos"]) == "480"
     assert st.sync_status().pendientes == 0 and not st.sync_status().en_conflicto
 

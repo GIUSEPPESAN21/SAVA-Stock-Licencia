@@ -2,7 +2,7 @@
 
 Cada hallazgo de los repos de referencia (Software-Rapi-tienda-SAVA y
 UNIMINUTO-Lab-Inventory, ver docs/CONTRATOS.md) tiene aquí una prueba
-CONCRETA que debe fallar si Boutique Demo reintrodujera ese mismo defecto. Las
+CONCRETA que debe fallar si Demo SAVA Licencia reintrodujera ese mismo defecto. Las
 partes que dependen de módulos de dominio que aún no existen en esta rama
 (`core.inventory`/`core.sales`, propiedad de A1-A2) se marcan con
 `pytest.xfail` en vez de fallar duro — se "activan" solo cuando el agente
@@ -27,7 +27,7 @@ CORE_DIR = Path(__file__).resolve().parent.parent / "core"
 # --------------------------------------------------------------------------
 # §2.a — Rapi Tienda corta el día en UTC puro (`today_utc`); 24.9% de las
 # ventas (las de 7pm a medianoche Bogotá) caían en el día UTC siguiente.
-# Boutique Demo SIEMPRE corta día/semana/mes en America/Bogota.
+# Demo SAVA Licencia SIEMPRE corta día/semana/mes en America/Bogota.
 # --------------------------------------------------------------------------
 
 def test_ninguna_funcion_de_core_usa_utcnow_o_date_today_sueltos():
@@ -52,11 +52,11 @@ def test_ninguna_funcion_de_core_usa_utcnow_o_date_today_sueltos():
 def test_venta_tarde_en_la_noche_bogota_no_cruza_al_dia_utc_siguiente():
     """El 24.9% de las ventas de Rapi Tienda (7pm-medianoche Bogotá) se
     reportaban en el día UTC equivocado. Reproduce ese horario exacto y
-    confirma que `local_date` (lo que Boutique Demo SIEMPRE debe usar para
+    confirma que `local_date` (lo que Demo SAVA Licencia SIEMPRE debe usar para
     cortar el día) da el día de Bogotá, no el de UTC."""
     venta_8pm_bogota = datetime(2026, 11, 10, 20, 0, 0, tzinfo=BOGOTA).astimezone(timezone.utc)
     assert venta_8pm_bogota.date() == date(2026, 11, 11)  # el día UTC YA cambió
-    assert local_date(venta_8pm_bogota) == date(2026, 11, 10)  # Boutique Demo: sigue siendo el 10
+    assert local_date(venta_8pm_bogota) == date(2026, 11, 10)  # Demo SAVA Licencia: sigue siendo el 10
 
 
 def test_corte_de_mes_usa_medianoche_bogota_no_medianoche_utc():
@@ -68,7 +68,7 @@ def test_corte_de_mes_usa_medianoche_bogota_no_medianoche_utc():
 
 # --------------------------------------------------------------------------
 # §2.b — Cada escritura ingenua sube el libro COMPLETO y el .git crece sin
-# control. Boutique Demo usa libro vivo pequeño (solo el mes en curso) + cierre
+# control. Demo SAVA Licencia usa libro vivo pequeño (solo el mes en curso) + cierre
 # mensual a SAVA-Stock-Licencia-Archive.
 # --------------------------------------------------------------------------
 
@@ -105,7 +105,7 @@ def test_cierre_de_mes_archiva_y_vacia_sin_perder_el_stock():
 
 # --------------------------------------------------------------------------
 # §2.c — Fechas en formatos mezclados en una misma columna rompen los
-# análisis. Boutique Demo usa SIEMPRE ISO-8601 UTC con offset.
+# análisis. Demo SAVA Licencia usa SIEMPRE ISO-8601 UTC con offset.
 # --------------------------------------------------------------------------
 
 _ISO_UTC_CON_OFFSET = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?\+00:00$")
@@ -191,7 +191,7 @@ def test_stock_en_cero_o_negativo_genera_alerta():
 
 
 # --------------------------------------------------------------------------
-# §2.e — CSS atado a clases generadas (`.st-emotion-cache-...`). Boutique Demo
+# §2.e — CSS atado a clases generadas (`.st-emotion-cache-...`). Demo SAVA Licencia
 # solo usa tema nativo y `data-testid`.
 # --------------------------------------------------------------------------
 
@@ -242,7 +242,7 @@ def test_tema_de_streamlit_usa_solo_claves_nativas_documentadas():
 # --------------------------------------------------------------------------
 # §2.f — El lab ya resolvió: escritura atómica, control por SHA,
 # publicación síncrona, texto "=" guardado como fórmula perdido, login con
-# límite de intentos. Boutique Demo ya los adaptó en core/storage.py y
+# límite de intentos. Demo SAVA Licencia ya los adaptó en core/storage.py y
 # core/auth.py (frozen); aquí solo confirmamos que las piedras angulares
 # de esos defectos SIGUEN protegidas con pruebas propias, no que A6 las
 # reimplemente.

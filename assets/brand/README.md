@@ -1,8 +1,8 @@
-# Assets de marca · Boutique Demo (marca ficticia de la demo)
+# Assets de marca · Demo SAVA Licencia (marca ficticia de la demo)
 
 Todos los archivos de esta carpeta se generan con
 `scripts/build_logo_assets.py` a partir del logo oficial
-(logo FICTICIO «Boutique Demo» de la demo de SAVA, JPEG 690x690 px). No se
+(logo FICTICIO «Demo SAVA Licencia» de la demo de SAVA, JPEG 690x690 px). No se
 editan a mano — para regenerarlos, vuelve a correr el script.
 
 | Archivo | Tamaño | Dónde se usa |

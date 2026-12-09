@@ -1,4 +1,4 @@
-"""Smoke E2E de Boutique Demo (propiedad de A6 — QA y Datos).
+"""Smoke E2E de Demo SAVA Licencia (propiedad de A6 — QA y Datos).
 
 Simula 90 días x ~40 ventas/día, con devoluciones y 3 cierres de mes,
 sobre datos 100% FICTICIOS (semilla fija, ver `scripts/seed_demo.py`).
@@ -255,7 +255,7 @@ def medir_presupuestos_de_rendimiento() -> dict:
     (disco), porque `core.sales`/`core.analytics` no existen aún. Libro
     poblado a la escala que el propio encargo usa como ejemplo para el
     presupuesto de Análisis: ~3000 ventas "en el mes" (el libro vivo de
-    Boutique Demo es solo el mes en curso, por diseño — ver CONTRATOS.md)."""
+    Demo SAVA Licencia es solo el mes en curso, por diseño — ver CONTRATOS.md)."""
     from core.storage import Storage
 
     tmp_dir = Path(tempfile.mkdtemp(prefix="licencia_smoke_perf_"))
@@ -368,7 +368,7 @@ def main() -> int:
     }
 
     print("=" * 72)
-    print("SMOKE E2E — Boutique Demo (datos 100% ficticios, semilla fija)")
+    print("SMOKE E2E — Demo SAVA Licencia (datos 100% ficticios, semilla fija)")
     print("=" * 72)
     print(json.dumps(resumen_final, indent=2, ensure_ascii=False))
     print("-" * 72)

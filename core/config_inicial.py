@@ -36,12 +36,12 @@ CATEGORIAS_INICIALES = [
 ]
 
 MENSAJE_RECIBO = (
-    "¡Gracias por tu compra en Boutique Demo! Recibo de demostración de SAVA Stock Licencia. "
+    "¡Gracias por tu compra en Demo SAVA Licencia! Recibo de demostración de SAVA Stock Licencia. "
     "Cambios con este recibo."
 )
 
 VALORES_CONFIG_INICIALES: dict[str, str] = {
-    "negocio_nombre": "Boutique Demo · Bolsos & Accesorios",
+    "negocio_nombre": "Demo SAVA Licencia · Bolsos & Accesorios",
     "negocio_whatsapp": "573222074527",
     "telefono_whatsapp": "573222074527",
     "negocio_mensaje_recibo": MENSAJE_RECIBO,

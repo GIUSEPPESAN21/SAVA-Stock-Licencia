@@ -1,7 +1,7 @@
 # Reglas de este proyecto (Demo de SAVA Stock Licencia)
 
-Demo pública con un negocio FICTICIO («Boutique Demo»). Nunca nombres, marcas, llaves de pago, teléfonos
-ni datos de clientes reales. La marca verde azulado/dorado y el logo «BD» son de ejemplo.
+Demo pública con un negocio FICTICIO («Demo SAVA Licencia»). Nunca nombres, marcas, llaves de pago, teléfonos
+ni datos de clientes reales. La marca verde azulado/dorado y el logo «SL» son de ejemplo.
 
 Estas reglas rigen TODO desarrollo en este repositorio, para cualquier
 agente o persona que edite código aquí. Ver `docs/CONTRATOS.md` para las

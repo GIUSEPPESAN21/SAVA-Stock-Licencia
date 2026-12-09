@@ -1,4 +1,4 @@
-"""Genera los assets de marca de Boutique Demo a partir del logo oficial.
+"""Genera los assets de marca de Demo SAVA Licencia a partir del logo oficial.
 
 Propiedad de A5 (SHELL/TEMA/AJUSTES). Script reproducible: no se editan
 las imágenes a mano. Entrada real verificada (ver `docs/CONTRATOS.md` y
