@@ -1,0 +1,44 @@
+# Secretos y configuración local
+.streamlit/secrets.toml
+.env
+
+# Datos (nunca en el repo de código)
+*.xlsx
+*.sync.json
+*.descarga.tmp
+_referencia/
+demo/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# Pruebas / cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Logs de streamlit (server local para verificación visual, A5)
+streamlit_out.log
+streamlit_err.log
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Worktrees de subagentes
+.claude/worktrees/
