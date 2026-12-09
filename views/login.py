@@ -8,16 +8,20 @@ siguiente pantalla (cambio de clave forzado o menú principal).
 """
 from __future__ import annotations
 
-import streamlit as st
-
 import logging
 import time
+from pathlib import Path
+
+import streamlit as st
 
 from core import auth, demo_publica, seguridad
 from core.config import safe_secret
 from core.timeutil import now_utc, to_iso_utc
-from core.ui import card, encabezado_marca, mensaje_error_amable, pie_pagina, titulo_seccion
-from views import ViewContext
+from core.ui import mensaje_error_amable
+from views import ViewContext, portada
+
+# Portada igual en todos los programas de SAVA (identidad SAVA); por dentro, la marca del negocio.
+_LOGO_SAVA_BLANCO = Path(__file__).resolve().parent.parent / "assets" / "brand" / "sava-logo-blanco.png"
 
 
 _logger = logging.getLogger("licencia.seguridad")
@@ -36,26 +40,29 @@ def _registrar_ingreso(ctx: ViewContext, usuario_id: str) -> None:
 
 def _aviso_demo_publica() -> None:
     """Demo pública de SAVA: muestra los usuarios ficticios y su clave."""
-    filas = "  \n".join(f"**{u}** · {d}" for u, d in demo_publica.USUARIOS_DEMO)
+    usuarios = " o ".join(f"**{u}**" for u, _ in demo_publica.USUARIOS_DEMO)
     st.info(
-        "**Demo pública de SAVA Stock Licencia.** Negocio y datos ficticios; se renuevan cada día.  \n"
-        f"{filas}  \nContraseña para los dos: **{demo_publica.CLAVE_DEMO}**",
+        f"**Demo pública de SAVA Stock Licencia.** Entre como {usuarios} (dueño o vendedora) con la "
+        f"contraseña **{demo_publica.CLAVE_DEMO}**. Negocio y datos ficticios; se renuevan cada día.",
         icon=":material/science:",
     )
 
 
 def render(ctx: ViewContext) -> None:
-    encabezado_marca(subtitulo="Inventario y ventas")
-
-    if demo_publica.activa(safe_secret("DEMO_PUBLICA")):
-        _aviso_demo_publica()
-
-    with card(acento="superior", key="ot-card-login"):
-        titulo_seccion("Ingresar")
+    try:
+        negocio = (ctx.storage.get_config("negocio_nombre", "") or "Mi negocio").split(" · ")[0]
+    except Exception:  # sin base todavía: la portada no depende de ella
+        negocio = "Mi negocio"
+    with portada.portada(_LOGO_SAVA_BLANCO, negocio):
+        if demo_publica.activa(safe_secret("DEMO_PUBLICA")):
+            _aviso_demo_publica()
+        else:
+            st.caption("Ingrese con su usuario y contraseña.")
         with st.form("formulario_login", clear_on_submit=False):
             usuario = st.text_input("Usuario", icon=":material/person:")
             password = st.text_input("Contraseña", type="password", icon=":material/lock:")
             entrar = st.form_submit_button("Entrar", use_container_width=True, type="primary")
+        mensaje_login = st.empty()
 
     if entrar:
         # Freno a la fuerza bruta en ESTA sesión del navegador (además del
@@ -64,13 +71,13 @@ def render(ctx: ViewContext) -> None:
         if pausa:
             _esperar(pausa)
         if not usuario or not password:
-            st.error("Usuario o contraseña incorrectos.")
+            mensaje_login.error("Usuario o contraseña incorrectos.")
         else:
             try:
                 resultado = auth.login(ctx.storage, usuario, password)
             except Exception as exc:  # nunca mostrar una traza de Python (§6)
                 mensaje, _codigo = mensaje_error_amable(exc, contexto="login")
-                st.error(mensaje)
+                mensaje_login.error(mensaje)
             else:
                 if resultado.ok:
                     u = resultado.usuario
@@ -92,6 +99,4 @@ def render(ctx: ViewContext) -> None:
                     st.session_state["_ot_login_fallos"] = st.session_state.get("_ot_login_fallos", 0) + 1
                     _logger.warning("login fallido usuario=%r fallos_sesion=%s", usuario.strip()[:60],
                                     st.session_state["_ot_login_fallos"])
-                    st.error(resultado.motivo)
-
-    pie_pagina()
+                    mensaje_login.error(resultado.motivo)
