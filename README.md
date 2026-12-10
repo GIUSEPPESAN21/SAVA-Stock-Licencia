@@ -1,5 +1,7 @@
 # SAVA Stock Licencia · Demo
 
+**▶ Abrir la demo en línea: [sava-stock-licencia.streamlit.app](https://sava-stock-licencia.streamlit.app)** · Usuarios de la demo: los que muestra la pantalla de acceso.
+
 Demostración pública del plan **SAVA Stock · licencia todo incluido** de **SAVA Software**: inventario,
 punto de venta y análisis con **usuarios por rol** (administrador y vendedora), trazabilidad entre
 usuarios, cierre de mes y etiquetas. Usa un negocio **ficticio** («Demo SAVA Licencia – Bolsos y Accesorios»)

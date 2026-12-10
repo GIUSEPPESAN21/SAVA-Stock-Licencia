@@ -52,3 +52,9 @@ dueño) no se puede quitar desde el código.
 ## Suspensión por inactividad
 
 Community Cloud duerme las apps sin visitas. Antes de una demo, abrir la URL unos minutos antes.
+
+## Después de cada actualización
+
+Streamlit Cloud trae el código nuevo, pero puede seguir usando en memoria la versión vieja de los módulos ya
+cargados (por ejemplo `core/sava.py`). Después de subir cambios a `main`, abra la app → **Manage app** → **⋮** →
+**Reboot app**, y revise la pantalla de acceso y una pantalla interna.
