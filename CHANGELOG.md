@@ -1,5 +1,17 @@
 # Cambios
 
+## 1.2.0 · 12-dic-2026
+- **Centro de inventario** (nueva pestaña en Inventario, solo administración): salud del inventario con
+  días que alcanza cada producto y fecha estimada en que se agota, plata en bodega y alertas; pedido
+  sugerido por proveedor con texto para WhatsApp; kardex por producto que también lee meses cerrados;
+  toma de inventario de muchos productos en una sola transacción; cambio de precios por categoría con
+  vista previa, redondeo y auditoría.
+- **Cobro seguro:** si el carrito pide más unidades de las que hay, Vender lo avisa con el nombre del
+  producto y bloquea «Cobrar» (salvo que el negocio permita vender sin stock). El error de stock muestra
+  el nombre del producto, no su código.
+- Comparativo de planes al día: las cinco funciones nuevas aparecen en Stock y Licencia; `ventajas()`
+  lista lo que un plan tiene y otro no.
+
 ## 1.1.0 · 9-dic-2026
 - Página **Conozca SAVA**: quiénes somos, los tres planes (Basic, Stock y Licencia) con su nivel de funciones,
   tabla comparativa, servicios y contacto. Sin precios: la cotización va por WhatsApp.

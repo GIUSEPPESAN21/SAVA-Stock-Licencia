@@ -60,6 +60,19 @@ importación masiva desde un archivo y la impresión de etiquetas con
 código de barras. Si todavía no hay productos cargados, verás una
 pantalla vacía con una guía para empezar:
 
+**Centro de inventario** (pestaña dentro de Inventario):
+
+- **Salud:** cuántos días te alcanza cada producto, la fecha en que se agotaría al ritmo actual, la plata
+  en bodega a costo y la ganancia si vendes todo. Marca agotados, los que se agotan en 7 días, los que
+  están bajo el mínimo, sobrestock y márgenes bajos.
+- **Pedido:** eliges cuántos días quieres cubrir y ves cuánto pedir, separado por proveedor, con el texto
+  listo para copiar en WhatsApp. El programa no envía nada: tú lo copias y lo mandas.
+- **Kardex:** cada entrada y salida de un producto con el saldo que quedó, también de meses ya cerrados.
+- **Toma de inventario:** escribes lo contado de muchos productos, revisas las diferencias y ajustas todo
+  junto con un solo motivo. O quedan todos los ajustes o ninguno.
+- **Precios:** subes o bajas los precios de una o varias categorías en porcentaje, con redondeo y vista
+  previa del margen antes de guardar.
+
 
 ### Análisis con costos y ganancia
 

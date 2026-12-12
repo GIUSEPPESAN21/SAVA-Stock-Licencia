@@ -61,10 +61,11 @@ def render(ctx: ViewContext) -> None:
     guia("inventario")
 
     # Pestañas con memoria (key + on_change): conservan la pestaña elegida
-    # entre clics y SOLO se ejecuta la visible (antes corrían las 6 en cada
+    # entre clics y SOLO se ejecuta la visible (antes corrían todas en cada
     # clic, incluida la generación del PDF de etiquetas).
     secciones = [
         ("Productos", _tab_productos),
+        ("Centro de inventario", _tab_centro),
         ("Entrada de mercancía", _tab_entrada),
         ("Conteo físico", _tab_conteo),
         ("Importar inventario", _tab_importar),
@@ -79,6 +80,12 @@ def render(ctx: ViewContext) -> None:
 
 
 # --------------------------------------------------------------- Productos
+def _tab_centro(ctx: ViewContext, rol: str) -> None:
+    from views import centro_inventario
+
+    centro_inventario.render(ctx, rol)
+
+
 def _tab_productos(ctx: ViewContext, rol: str) -> None:
     guia("inventario_productos")
     try:

@@ -91,6 +91,17 @@ GUIAS: dict[str, Guia] = {
         ),
         "El ajuste queda guardado con fecha, usuario y motivo.",
     ),
+    "inventario_centro": Guia(
+        "Centro de inventario",
+        (
+            "En «Salud» ves cuántos días te alcanza cada producto, cuándo se agota y cuánta plata hay en bodega.",
+            "En «Pedido» eliges cuántos días quieres cubrir y copias el pedido de cada proveedor para WhatsApp.",
+            "En «Kardex» eliges un producto y ves cada entrada y salida con el saldo que quedó.",
+            "En «Toma de inventario» escribes lo contado de muchos productos, revisas las diferencias y guardas todo junto.",
+            "En «Precios» subes o bajas los precios de una categoría en porcentaje, con vista previa antes de guardar.",
+        ),
+        "La toma de inventario y el cambio de precios quedan en auditoría. El programa no envía mensajes: tú copias y envías.",
+    ),
     "inventario_importar": Guia(
         "Importar inventario",
         (

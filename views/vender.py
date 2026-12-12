@@ -17,7 +17,7 @@ import uuid
 import streamlit as st
 
 from core import schema
-from core.busqueda import buscar_productos, producto_por_codigo, stock_por_producto
+from core.busqueda import buscar_productos, faltantes_carrito, producto_por_codigo, stock_por_producto
 from core.etiquetas import codigo_para_producto
 from core.excel_safe import excel_safe
 from core.money import format_cop, parse_pesos
@@ -208,7 +208,7 @@ def render(ctx: ViewContext) -> None:
         _panel_busqueda(productos_activos, stock, sin_stock_permitido)
         _panel_carrito(ctx)
     with col_der:
-        _panel_resumen(ctx)
+        _panel_resumen(ctx, stock, sin_stock_permitido)
 
 
 def _panel_busqueda(productos_activos, stock: dict, sin_stock_permitido: bool) -> None:
@@ -309,7 +309,7 @@ def _panel_carrito(ctx: ViewContext) -> None:
             )
 
 
-def _panel_resumen(ctx: ViewContext) -> None:
+def _panel_resumen(ctx: ViewContext, stock: dict | None = None, sin_stock_permitido: bool = True) -> None:
     storage = ctx.storage
     usuario = ctx.usuario
     carrito = st.session_state.vender_carrito
@@ -416,12 +416,21 @@ def _panel_resumen(ctx: ViewContext) -> None:
             estado_pago = chip_estado(f"Sobra {format_cop(-diferencia)}: revisa los montos", "error")
         st.markdown(f'<div class="ot-estado-pago">{estado_pago}</div>', unsafe_allow_html=True)
 
+        # Se avisa ANTES de cobrar si el carrito pide más de lo que hay (otra caja pudo vender
+        # mientras tanto); `confirmar_venta` lo vuelve a validar dentro de la transacción.
+        faltan = [] if sin_stock_permitido or stock is None else faltantes_carrito(carrito, stock)
+        if faltan:
+            detalle = "; ".join(
+                f"{md_seguro(f['nombre'])}: pides {f['pedido']}, hay {f['disponible']}" for f in faltan
+            )
+            st.warning(f"No alcanza el stock. {detalle}. Ajusta las cantidades para poder cobrar.", icon=":material/inventory:")
+
         cobrar = st.button(
             "Cobrar",
             type="primary",
             use_container_width=True,
             icon=":material/point_of_sale:",
-            disabled=(diferencia != 0),
+            disabled=(diferencia != 0) or bool(faltan),
             key="vender_cobrar",
         )
     if not cobrar:
@@ -455,7 +464,8 @@ def _panel_resumen(ctx: ViewContext) -> None:
             vendedor_nombre=usuario.nombre,
         )
     except StockInsuficienteError as exc:
-        st.error(f"No hay suficiente stock de '{exc.producto_id}' (disponible: {exc.disponible}). Código: VEN-STOCK.")
+        nombre = next((l["nombre_snapshot"] for l in carrito if l["producto_id"] == exc.producto_id), exc.producto_id)
+        st.error(f"No hay suficiente stock de {md_seguro(nombre)} (disponible: {exc.disponible}). Código: VEN-STOCK.")
     except PagoInvalidoError:
         st.error("La suma de los pagos no coincide con el total. Código: VEN-PAGO.")
     except (VentaInvalidaError, PermisoDenegadoError) as exc:

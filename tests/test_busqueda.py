@@ -53,3 +53,20 @@ def test_stock_por_producto_suma_sedes():
     ])
     assert stock_por_producto(stock) == {"OT-000001": 5, "OT-000002": 0}
     assert stock_por_producto(stock.iloc[0:0]) == {}
+
+
+def test_faltantes_carrito_suma_lineas_repetidas():
+    from core.busqueda import faltantes_carrito
+
+    carrito = [
+        {"producto_id": "OT-1", "nombre_snapshot": "Bolso", "cantidad": 2},
+        {"producto_id": "OT-2", "nombre_snapshot": "Correa", "cantidad": 1},
+        {"producto_id": "OT-1", "nombre_snapshot": "Bolso", "cantidad": 2},
+        {"producto_id": "OT-3", "nombre_snapshot": "", "cantidad": 1},
+    ]
+    faltan = faltantes_carrito(carrito, {"OT-1": 3, "OT-2": 1, "OT-3": -2})
+    assert faltan == [
+        {"producto_id": "OT-1", "nombre": "Bolso", "pedido": 4, "disponible": 3},
+        {"producto_id": "OT-3", "nombre": "OT-3", "pedido": 1, "disponible": 0},
+    ]
+    assert faltantes_carrito([], {}) == []

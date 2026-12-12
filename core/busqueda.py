@@ -17,7 +17,7 @@ import pandas as pd
 
 from core.etiquetas import codigo_para_producto, id_desde_codigo_interno, normalizar_lectura_escaner
 
-__all__ = ["normalizar", "buscar_productos", "producto_por_codigo", "stock_por_producto"]
+__all__ = ["normalizar", "buscar_productos", "producto_por_codigo", "stock_por_producto", "faltantes_carrito"]
 
 
 def normalizar(texto: object) -> str:
@@ -74,3 +74,22 @@ def stock_por_producto(stock: pd.DataFrame) -> dict[str, int]:
         return {}
     cantidades = pd.to_numeric(stock["cantidad"], errors="coerce").fillna(0).astype(int)
     return cantidades.groupby(stock["producto_id"].astype(str)).sum().to_dict()
+
+
+def faltantes_carrito(carrito: list[dict], stock: dict[str, int]) -> list[dict]:
+    """Productos del carrito que piden más unidades de las que hay.
+
+    Suma las líneas repetidas del mismo producto. Devuelve, en el orden del carrito,
+    `{"producto_id", "nombre", "pedido", "disponible"}` por cada producto que no alcanza.
+    """
+    pedidos: dict[str, int] = {}
+    nombres: dict[str, str] = {}
+    for linea in carrito:
+        pid = str(linea["producto_id"])
+        pedidos[pid] = pedidos.get(pid, 0) + int(linea["cantidad"])
+        nombres.setdefault(pid, str(linea.get("nombre_snapshot") or pid))
+    return [
+        {"producto_id": pid, "nombre": nombres[pid], "pedido": cant, "disponible": max(int(stock.get(pid, 0)), 0)}
+        for pid, cant in pedidos.items()
+        if cant > int(stock.get(pid, 0))
+    ]
