@@ -46,3 +46,15 @@ def test_demo_de_version_anterior_se_rehace_el_mismo_dia(tmp_path):
     assert demo_publica.necesita_renovar(s, dia)
     assert demo_publica.asegurar_demo_del_dia(s, dia)
     assert not demo_publica.necesita_renovar(s, dia)
+
+
+def test_la_demo_repone_mercancia_y_no_queda_casi_todo_agotado(storage):
+    from core import centro, inventory
+
+    dia = date(2026, 12, 12)
+    demo_publica.renovar(storage, dia)
+    movs = storage.read_sheet(schema.MOVIMIENTOS)
+    assert (movs["tipo"] == "entrada").any()
+    assert inventory.verificar_integridad(storage, "admin") == []
+    r = centro.resumen_salud(centro.salud_inventario(storage, "admin", dia))
+    assert r.agotados < r.productos // 2

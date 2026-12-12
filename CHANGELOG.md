@@ -9,6 +9,8 @@
 - **Cobro seguro:** si el carrito pide más unidades de las que hay, Vender lo avisa con el nombre del
   producto y bloquea «Cobrar» (salvo que el negocio permita vender sin stock). El error de stock muestra
   el nombre del producto, no su código.
+- La demo pública ahora repone mercancía los lunes y jueves (entradas ficticias). Antes casi todo quedaba
+  agotado al final de los 30 días simulados; ahora se ven productos en riesgo, agotados y el pedido sugerido.
 - Comparativo de planes al día: las cinco funciones nuevas aparecen en Stock y Licencia; `ventajas()`
   lista lo que un plan tiene y otro no.
 
