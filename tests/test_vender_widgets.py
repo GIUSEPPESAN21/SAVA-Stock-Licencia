@@ -112,3 +112,18 @@ def test_busqueda_en_vivo_muestra_resultados_y_codigo_limpia_el_campo(tmp_path):
     at.text_input(key="vender_q").input("7700000000999").run()  # el lector: código exacto
     assert at.session_state["vender_carrito"][0]["cantidad"] == 1
     assert at.text_input(key="vender_q").value == ""  # listo para el siguiente escaneo
+
+
+def test_carrito_con_mas_unidades_que_el_stock_avisa_y_bloquea_cobrar(tmp_path):
+    at = _app(tmp_path)
+    _agregar(at, "7700000000999")
+    at.number_input(key="vender_cant_0").set_value(12).run()
+    _boton(at, "Completar").click().run()
+    assert not at.exception
+    assert any("No alcanza el stock" in w.value and "hay 10" in w.value for w in at.warning)
+    assert _boton(at, "Cobrar").disabled is True
+
+    at.number_input(key="vender_cant_0").set_value(10).run()
+    _boton(at, "Completar").click().run()
+    assert not any("No alcanza el stock" in w.value for w in at.warning)
+    assert _boton(at, "Cobrar").disabled is False

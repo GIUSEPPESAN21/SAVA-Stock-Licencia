@@ -552,6 +552,59 @@ def generar_ventas_dia(
     return resumen
 
 
+def reponer_mercancia(
+    storage,
+    rng: random.Random,
+    fecha_local: date,
+    productos: list[dict],
+    usuario_id: str,
+    umbral: int = 10,
+) -> int:
+    """Simula que el negocio repone mercancía a las 8:00 a. m.: entradas de los
+    productos que quedaron en `umbral` unidades o menos (no todos: alguno se
+    queda agotado, como pasa en la vida real). Una sola `transaction()`.
+    Devuelve cuántos productos se repusieron."""
+    hora = datetime(fecha_local.year, fecha_local.month, fecha_local.day, 8, 0, tzinfo=BOGOTA)
+    ahora = to_iso_utc(hora.astimezone(UTC))
+    candidatos = [p for p in productos if p["stock"] <= umbral and rng.random() < 0.85]
+    if not candidatos:
+        return 0
+    with storage.transaction() as tx:
+        catalogo = tx.read_sheet(schema.PRODUCTOS)
+        proveedores = dict(zip(catalogo["id"].astype(str), catalogo["proveedor_id"].fillna("").astype(str), strict=True))
+        df_mov = tx.read_sheet(schema.MOVIMIENTOS)
+        nuevos_mov, tocados = [], {}
+        for prod in candidatos:
+            cantidad = rng.randint(24, 48)
+            stock_antes = prod["stock"]
+            prod["stock"] += cantidad
+            tocados[prod["id"]] = prod["stock"]
+            nuevos_mov.append(
+                {
+                    "id": _nuevo_id(tx, "movimientos", "M", 7),
+                    "fecha_hora_utc": ahora,
+                    "producto_id": prod["id"],
+                    "sede_id": SEDE,
+                    "tipo": "entrada",
+                    "cantidad": cantidad,
+                    "stock_antes": stock_antes,
+                    "stock_despues": prod["stock"],
+                    "costo_unitario": prod["costo"],
+                    "ref_tipo": "entrada",
+                    "ref_id": f"REP-{fecha_local:%Y%m%d}",
+                    "proveedor_id": proveedores.get(prod["id"], ""),
+                    "documento_ref": f"FAC-DEMO-{fecha_local:%m%d}",
+                    "usuario_id": usuario_id,
+                    "nota": "Reposición de la demo",
+                    "created_at": ahora,
+                    "updated_at": ahora,
+                }
+            )
+        tx.write_sheet(schema.MOVIMIENTOS, pd.concat([df_mov, pd.DataFrame(nuevos_mov)], ignore_index=True))
+        _actualizar_stock_sheet(tx, tocados)
+    return len(candidatos)
+
+
 def poblar_demo(storage, dias: int = 90, ventas_por_dia: int = 40, seed: int = SEED_POR_DEFECTO, fecha_inicio: date | None = None) -> dict:
     """Orquesta la generación completa: usuarios, catálogo y `dias` días de
     ventas/devoluciones. NO hace cierres de mes (eso lo orquesta
@@ -565,8 +618,12 @@ def poblar_demo(storage, dias: int = 90, ventas_por_dia: int = 40, seed: int = S
 
     historial_vendido: list[dict] = []
     resumenes_por_dia = []
+    # Generador aparte para la reposición: así las ventas siguen siendo las mismas para la misma semilla.
+    rng_reposicion = random.Random(seed + 1)
     for offset in range(dias):
         fecha = fecha_inicio + timedelta(days=offset)
+        if offset and fecha.weekday() in (0, 3):  # lunes y jueves llega mercancía
+            reponer_mercancia(storage, rng_reposicion, fecha, productos, usuarios["admin"])
         resumen = generar_ventas_dia(
             storage, rng, fecha, productos, usuarios, historial_vendido, ventas_por_dia=ventas_por_dia
         )
