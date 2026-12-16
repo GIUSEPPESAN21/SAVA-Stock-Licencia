@@ -499,9 +499,13 @@ def _top_productos(datos: _DatosPeriodo, rol: str, n: int = 10) -> dict[str, lis
             ganancia_devuelta = dev.groupby("producto_id")["impacto"].sum()
 
         ganancia_por_producto = items.groupby("producto_id")["ganancia_linea"].sum()
+        nombres: dict[Any, Any] = {}
         if not ganancia_devuelta.empty:
-            ganancia_por_producto = ganancia_por_producto.add(ganancia_devuelta, fill_value=0)
-        nombres = dict(zip(items["producto_id"], items["nombre_snapshot"]))
+            # `add(fill_value=0)` deja la serie en decimales cuando los productos
+            # no coinciden (p. ej. 33000.0); se vuelve a pesos enteros.
+            ganancia_por_producto = ganancia_por_producto.add(ganancia_devuelta, fill_value=0).round().astype("int64")
+            nombres.update(zip(dev["producto_id"], dev["nombre_snapshot"]))
+        nombres.update(zip(items["producto_id"], items["nombre_snapshot"]))
         por_ganancia = (
             ganancia_por_producto.reset_index(name="ganancia")
             .assign(nombre_snapshot=lambda d: d["producto_id"].map(nombres))
@@ -509,6 +513,8 @@ def _top_productos(datos: _DatosPeriodo, rol: str, n: int = 10) -> dict[str, lis
             .head(n)
             .to_dict("records")
         )
+        for fila in por_ganancia:
+            fila["ganancia"] = int(fila["ganancia"])
         resultado["por_ganancia"] = por_ganancia
 
     return resultado
