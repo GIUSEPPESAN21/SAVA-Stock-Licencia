@@ -302,22 +302,26 @@ def _logo_sava_html(tamano_px: int = 20) -> str:
     )
 
 
-def pie_pagina() -> None:
-    """Firma discreta del desarrollador: logo mínimo, nombre y contacto."""
+def _logo_sava_blanco_uri() -> str:
+    """Logo blanco de SAVA como data URI; vacío si el archivo no está (la tarjeta sale sin logo)."""
+    ruta = logo_path("sava-logo-blanco.png")
+    if not ruta:
+        return ""
+    import base64
+
+    return "data:image/png;base64," + base64.b64encode(Path(ruta).read_bytes()).decode("ascii")
+
+
+def pie_pagina(lateral: bool = False) -> None:
+    """Tarjeta de SAVA: logo, nombre, lema, enlace y botones de WhatsApp e Instagram.
+
+    `lateral=True` para la barra lateral (más angosta)."""
     import streamlit as st
 
+    from core import marca
+
     inyectar_identidad_visual()
-    d = DESARROLLADOR
-    tel = d["telefono"]
-    tel_legible = f"{tel[:3]} {tel[3:6]} {tel[6:]}"
-    st.markdown(
-        '<div class="ot-pie-pagina">'
-        + f'<div class="ot-pie-pagina__marca">{_logo_sava_html()}<span>Desarrollado por <b>{d["marca"]}</b></span></div>'
-        + f'<div class="ot-pie-pagina__contacto">{d["nombre"]} · '
-        + f'<a href="https://wa.me/57{tel}" target="_blank" rel="noopener">{tel_legible}</a></div>'
-        + "</div>",
-        unsafe_allow_html=True,
-    )
+    st.html(marca.CSS + marca.bloque_html(_logo_sava_blanco_uri(), lateral=lateral))
 
 
 # --------------------------------------------------------- fondo / motivo

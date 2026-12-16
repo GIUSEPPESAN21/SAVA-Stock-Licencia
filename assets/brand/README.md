@@ -39,8 +39,9 @@ en vez de aportar identidad.
 
 ## Logo de SAVA (desarrollador)
 
-- `sava-logo.png` (128 × 128, PNG con transparencia): el que usa el pie de
-  página (`core.ui.pie_pagina`), mostrado a 20 px.
+- `sava-logo-blanco.png`: el que usa la tarjeta de SAVA del pie de página y
+  de la barra lateral (`core.ui.pie_pagina` con `core.marca`).
+- `sava-logo.png` (128 × 128, PNG con transparencia): logo mínimo de respaldo.
 - `sava-logo-512.png` (512 × 512): versión grande de referencia.
 
 Ambos se generaron a partir de la imagen entregada por SAVA (colibrí blanco
