@@ -281,7 +281,7 @@ def _render_app(storage, sesion: dict) -> None:
             if st.button("Cerrar sesión", use_container_width=True, icon=":material/logout:"):
                 _cerrar_sesion()
                 st.rerun()
-            pie_pagina()
+            pie_pagina(lateral=True)
             return
 
         claves = [v["key"] for v in vistas]
@@ -328,7 +328,7 @@ def _render_app(storage, sesion: dict) -> None:
         if st.button("Cerrar sesión", use_container_width=True, icon=":material/logout:"):
             _cerrar_sesion()
             st.rerun()
-        pie_pagina()
+        pie_pagina(lateral=True)
 
     if st.session_state.pop("_ot_cerrar_menu_movil", False):
         cerrar_menu_en_movil()
