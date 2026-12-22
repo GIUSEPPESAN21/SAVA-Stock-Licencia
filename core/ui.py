@@ -302,16 +302,6 @@ def _logo_sava_html(tamano_px: int = 20) -> str:
     )
 
 
-def _logo_sava_blanco_uri() -> str:
-    """Logo blanco de SAVA como data URI; vacío si el archivo no está (la tarjeta sale sin logo)."""
-    ruta = logo_path("sava-logo-blanco.png")
-    if not ruta:
-        return ""
-    import base64
-
-    return "data:image/png;base64," + base64.b64encode(Path(ruta).read_bytes()).decode("ascii")
-
-
 def pie_pagina(lateral: bool = False) -> None:
     """Tarjeta de SAVA: logo, nombre, lema, enlace y botones de WhatsApp e Instagram.
 
@@ -321,7 +311,7 @@ def pie_pagina(lateral: bool = False) -> None:
     from core import marca
 
     inyectar_identidad_visual()
-    st.html(marca.CSS + marca.bloque_html(_logo_sava_blanco_uri(), lateral=lateral))
+    st.html(marca.CSS + marca.bloque_html(lateral=lateral, acento="#5EC9BB"))
 
 
 # --------------------------------------------------------- fondo / motivo
