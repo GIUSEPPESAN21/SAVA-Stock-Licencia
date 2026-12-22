@@ -16,12 +16,12 @@ def _capturar(funcion, *args, **kwargs) -> str:
     return "".join(salida) if salida else f"VACIO:{vacio.call_args}"
 
 
-def test_tabla_html_formatea_y_escapa():
+def test_lista_tarjetas_formatea_y_escapa():
     html = _capturar(
-        ui.tabla_html,
+        ui.lista_tarjetas,
         [{"producto": "<script>alert(1)</script>", "total": 98000, "fecha": "2026-11-13T20:45:00+00:00", "x": None}],
         [{"clave": "producto", "titulo": "Producto", "destacar": True},
-         {"clave": "total", "titulo": "Total", "tipo": "dinero"},
+         {"clave": "total", "titulo": "Total", "tipo": "dinero", "destacar": True},
          {"clave": "fecha", "titulo": "Hora", "tipo": "hora_utc"},
          {"clave": "x", "titulo": "Vacío"}],
     )
@@ -29,11 +29,12 @@ def test_tabla_html_formatea_y_escapa():
     assert "$ 98.000" in html
     assert "3:45 p.m." in html or "03:45 p.m." in html  # hora de Bogotá
     assert 'data-etiqueta="Total"' in html  # etiqueta para la vista de celular
-    assert "ot-tabla__destacar" in html and "—" in html
+    assert "ot-item__destacar" in html and "—" in html
+    assert "<table" not in html and html.count("ot-item__titulo") == 1
 
 
-def test_tabla_html_vacia_muestra_estado_vacio():
-    assert _capturar(ui.tabla_html, [], [{"clave": "a", "titulo": "A"}], vacio="Nada").startswith("VACIO")
+def test_lista_tarjetas_vacia_muestra_estado_vacio():
+    assert _capturar(ui.lista_tarjetas, [], [{"clave": "a", "titulo": "A"}], vacio="Nada").startswith("VACIO")
 
 
 def test_barras_ranking_ordena_proporciona_y_marca_negativos():
@@ -70,3 +71,13 @@ def test_paginado_se_reinicia_al_cambiar_filtros():
     st.session_state["lista__limite"] = 30
     assert ui.limite_paginado("lista", "a", paso=10) == 30
     assert ui.limite_paginado("lista", "b", paso=10) == 10
+
+
+def test_ninguna_pantalla_usa_tablas_tipo_excel():
+    import re
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parent.parent
+    for archivo in [raiz / "app.py", *(raiz / "views").glob("*.py")]:
+        codigo = "\n".join(ln.split("#")[0] for ln in archivo.read_text(encoding="utf-8").splitlines())
+        assert not re.search(r"\.(dataframe|data_editor|table)\(", codigo), archivo.name

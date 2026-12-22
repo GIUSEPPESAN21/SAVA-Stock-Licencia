@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.0 · 22-dic-2026
+- **La portada de la demo ya no muestra usuarios ni clave.** La clave sale del secreto `DEMO_CLAVE`; al cambiarla (o si un
+  visitante cambia la de un usuario) la demo se rehace sola.
+- **Sin tablas tipo Excel**: inventario, análisis, kardex, pedidos, precios y registro se ven en tarjetas en todos los tamaños
+  de pantalla. En la toma de inventario cada producto tiene su casilla «Contado», con buscador.
+- Comparativo de planes: el color y el logo del negocio también vienen en Basic.
+
 ## 1.2.0 · 12-dic-2026
 - **Centro de inventario** (nueva pestaña en Inventario, solo administración): salud del inventario con
   días que alcanza cada producto y fecha estimada en que se agota, plata en bodega y alertas; pedido

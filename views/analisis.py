@@ -27,7 +27,7 @@ from core.ui import (
     estado_vacio,
     guia,
     kpi_card,
-    tabla_html,
+    lista_tarjetas,
     titulo_seccion,
 )
 from views import ViewContext
@@ -164,7 +164,7 @@ def _tabla_ventas_del_dia(registros: list[dict], tiene_completo: bool) -> None:
         columnas.append({"clave": "vendedor_nombre", "titulo": "Vendedor"})
     columnas.append({"clave": "total", "titulo": "Total", "tipo": "dinero", "destacar": True})
     filas = [dict(r, canal=_CANALES.get(str(r.get("canal")), r.get("canal"))) for r in reversed(registros)]
-    tabla_html(filas, columnas, vacio="Todavía no se ha registrado ninguna venta hoy.", icono_vacio="receipt_long")
+    lista_tarjetas(filas, columnas, vacio="Todavía no se ha registrado ninguna venta hoy.", icono_vacio="receipt_long")
 
 
 def _grafica_top_o_vacio(registros: list[dict], campo_y: str, etiqueta: str, titulo: str, key: str, mensaje: str) -> None:
@@ -374,7 +374,7 @@ def _render_mes(ctx: ViewContext, hoy_local: date, rol: str, usuario_id: str | N
     with card(acento="superior"):
         titulo_seccion("Stock sin ventas en 30 días")
         st.caption("Productos con existencias que no se vendieron en el último mes: candidatos a promoción.")
-        tabla_html(
+        lista_tarjetas(
             sorted(kpis["stock_sin_ventas_30_dias"], key=lambda r: -int(r["stock"])),
             [{"clave": "nombre", "titulo": "Producto", "destacar": True},
              {"clave": "stock", "titulo": "Unidades", "tipo": "numero"}],

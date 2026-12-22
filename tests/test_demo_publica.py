@@ -25,7 +25,7 @@ def test_se_arma_sola_y_se_renueva_cada_dia(tmp_path):
     assert not demo_publica.asegurar_demo_del_dia(s, dia)  # mismo día: no se vuelve a armar
     usuarios = s.read_sheet(schema.USUARIOS)
     assert set(usuarios["usuario"]) == {u for u, _ in demo_publica.USUARIOS_DEMO}
-    assert auth.login(s, "vendedora.demo", demo_publica.CLAVE_DEMO).ok
+    assert auth.login(s, "vendedora.demo", demo_publica.clave()).ok
     ventas = s.read_sheet(schema.VENTAS)
     assert len(ventas) > 100
     assert ventas["fecha_hora_utc"].astype(str).str[:10].max() >= "2026-12-09"
@@ -58,3 +58,25 @@ def test_la_demo_repone_mercancia_y_no_queda_casi_todo_agotado(storage):
     assert inventory.verificar_integridad(storage, "admin") == []
     r = centro.resumen_salud(centro.salud_inventario(storage, "admin", dia))
     assert r.agotados < r.productos // 2
+
+
+def test_la_clave_sale_de_los_secretos_y_al_cambiarla_se_rehace_la_demo(tmp_path, monkeypatch):
+    s = _storage(tmp_path)
+    dia = date(2026, 12, 9)
+    demo_publica.asegurar_demo_del_dia(s, dia)
+    anterior = demo_publica.clave()
+    monkeypatch.setenv("DEMO_CLAVE", "Otra-clave-de-prueba-9")
+    assert demo_publica.asegurar_demo_del_dia(s, dia)  # mismo día, pero la clave cambió
+    assert not demo_publica.asegurar_demo_del_dia(s, dia)
+    assert auth.login(s, "admin.demo", "Otra-clave-de-prueba-9").ok
+    assert not auth.login(s, "admin.demo", anterior).ok
+
+
+def test_la_portada_no_muestra_usuarios_ni_clave():
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_string("from views import login\nlogin._aviso_demo_publica()").run()
+    assert not at.exception
+    texto = " ".join(i.value for i in at.info)
+    assert "ficticios" in texto
+    assert demo_publica.clave() not in texto and not any(u in texto for u, _ in demo_publica.USUARIOS_DEMO)

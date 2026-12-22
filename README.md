@@ -31,7 +31,7 @@ contactos de ningún cliente real. El código de cada cliente vive en su propio 
 
 ## Demo pública (`DEMO_PUBLICA = "si"`)
 
-- La pantalla de acceso muestra los usuarios ficticios `admin.demo` y `vendedora.demo` y su clave.
+- Los usuarios ficticios son `admin.demo` y `vendedora.demo`. Su clave es el secreto `DEMO_CLAVE` y no aparece en pantalla.
 - La base (repositorio privado `SAVA-Stock-Licencia-Database`) se arma sola la primera vez y se
   renueva cada día con 30 días de ventas (`core/demo_publica.py`, datos de `scripts/seed_demo.py`).
 - Ajustes queda bloqueado: solo respaldo e integridad (sin usuarios, claves, cierre de mes ni borrado).

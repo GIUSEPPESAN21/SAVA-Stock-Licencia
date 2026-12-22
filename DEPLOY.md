@@ -32,11 +32,12 @@ otros clientes.
 GITHUB_TOKEN = "github_pat_..."
 GITHUB_REPO = "GIUSEPPESAN21/SAVA-Stock-Licencia-Database"
 DEMO_PUBLICA = "si"
+DEMO_CLAVE = "clave-de-la-demo"   # la escribe quien hace la demostración; no sale en pantalla
 ```
 
 5. Deploy y abrir la app una vez: la demo se arma sola (usuarios `admin.demo` y `vendedora.demo`,
-   clave `Demo-12345`, visibles en la pantalla de acceso), se guarda en el repositorio privado y se
-   renueva cada día.
+   con la clave del secreto `DEMO_CLAVE`), se guarda en el repositorio privado y se renueva cada día. Ni los
+   usuarios ni la clave aparecen en la portada. Si cambia `DEMO_CLAVE`, la demo se rehace sola al abrirla.
 
 ## 4. Para un cliente real
 

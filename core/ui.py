@@ -64,6 +64,7 @@ __all__ = [
     "icono_md",
     "render_logo",
     "logo_path",
+    "lista_tarjetas",
     "plantilla_plotly_licencia",
     "registrar_tema_plotly",
     "ETIQUETAS_COLUMNAS",
@@ -72,7 +73,6 @@ __all__ = [
     "enfocar_campo",
     "guia",
     "md_seguro",
-    "tabla_html",
     "barras_ranking",
     "fila_html",
     "chip_stock",
@@ -999,7 +999,7 @@ def md_seguro(texto: object) -> str:
     return "".join("\\" + c if c in _MD_ESPECIALES else c for c in str(texto))
 
 
-# ------------------------------------------------- tablas y listas de marca
+# ----------------------------------------------- tarjetas y listas de marca
 # Reemplazan la cuadrícula tipo hoja de cálculo de `st.dataframe` (se pinta
 # en un canvas: no acepta el estilo de la marca, corta textos y muestra
 # columnas técnicas). Todo texto se escapa con `html.escape`; solo el tipo
@@ -1010,7 +1010,7 @@ def _celda(valor: Any, tipo: str) -> str:
     if tipo == "html":
         return str(valor or "")
     if valor is None or (not isinstance(valor, str) and _es_nulo(valor)):
-        return '<span class="ot-tabla__vacio">—</span>'
+        return '<span class="ot-item__vacio">—</span>'
     if tipo == "dinero":
         try:
             return html.escape(format_cop(int(valor)))
@@ -1043,18 +1043,19 @@ def _es_nulo(valor: Any) -> bool:
         return False
 
 
-def tabla_html(
+def lista_tarjetas(
     filas: list[dict],
     columnas: list[dict],
     *,
     vacio: str = "No hay datos para mostrar.",
     icono_vacio: str = "inbox",
 ) -> None:
-    """Tabla limpia de marca. `columnas`: lista de dicts con `clave`,
-    `titulo` y `tipo` opcional ("texto", "dinero", "numero", "fecha_utc",
-    "hora_utc", "html"); `destacar=True` pone la celda en negrita. Montos y
-    números van alineados a la derecha. En celular cada fila se vuelve una
-    tarjeta con la etiqueta de cada dato."""
+    """Una tarjeta por fila, en cuadrícula que se acomoda al ancho (nunca una
+    tabla tipo Excel). `columnas`: lista de dicts con `clave`, `titulo` y
+    `tipo` opcional ("texto", "dinero", "numero", "fecha_utc", "hora_utc",
+    "html"). La primera columna con `destacar=True` (o la primera, si ninguna)
+    es el título; las "html" (chips) van junto al título y el resto son datos
+    con su etiqueta. Los demás `destacar=True` van en negrita."""
     import html
 
     import streamlit as st
@@ -1063,24 +1064,25 @@ def tabla_html(
     if not filas:
         estado_vacio(vacio, icono=icono_vacio)
         return
-    cabecera = "".join(
-        f'<th class="ot-tabla__{c.get("tipo", "texto")}">{html.escape(c["titulo"])}</th>' for c in columnas
-    )
-    cuerpo = []
+    titulo = next((c for c in columnas if c.get("destacar")), columnas[0])
+    chips = [c for c in columnas if c.get("tipo") == "html"]
+    datos = [c for c in columnas if c is not titulo and c not in chips]
+    tarjetas = []
     for fila in filas:
-        celdas = []
-        for c in columnas:
-            tipo = c.get("tipo", "texto")
-            clase = f"ot-tabla__{tipo}" + (" ot-tabla__destacar" if c.get("destacar") else "")
-            celdas.append(
-                f'<td class="{clase}" data-etiqueta="{html.escape(c["titulo"])}">{_celda(fila.get(c["clave"]), tipo)}</td>'
-            )
-        cuerpo.append("<tr>" + "".join(celdas) + "</tr>")
-    st.markdown(
-        '<div class="ot-tabla-wrap"><table class="ot-tabla"><thead><tr>'
-        + cabecera + "</tr></thead><tbody>" + "".join(cuerpo) + "</tbody></table></div>",
-        unsafe_allow_html=True,
-    )
+        chips_html = "".join(_celda(fila.get(c["clave"]), "html") for c in chips)
+        datos_html = "".join(
+            f'<div class="ot-item__dato" data-etiqueta="{html.escape(c["titulo"])}">'
+            f'<span class="ot-item__etiqueta">{html.escape(c["titulo"])}</span>'
+            f'<span class="ot-item__valor{" ot-item__destacar" if c.get("destacar") else ""}">'
+            f'{_celda(fila.get(c["clave"]), c.get("tipo", "texto"))}</span></div>'
+            for c in datos
+        )
+        tarjetas.append(
+            '<div class="ot-item"><div class="ot-item__cabecera">'
+            f'<span class="ot-item__titulo">{_celda(fila.get(titulo["clave"]), titulo.get("tipo", "texto"))}</span>'
+            f'{chips_html}</div><div class="ot-item__datos">{datos_html}</div></div>'
+        )
+    st.markdown('<div class="ot-lista">' + "".join(tarjetas) + "</div>", unsafe_allow_html=True)
 
 
 def barras_ranking(
