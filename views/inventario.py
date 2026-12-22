@@ -20,7 +20,7 @@ from core.permissions import PermisoDenegadoError, requerir, tiene_capacidad
 from core.schema import SEDE_PRINCIPAL
 from core.ui import (
     boton_imprimir_pdf,
-    tabla_html,
+    lista_tarjetas,
     boton_ver_mas,
     chip_stock,
     fila_html,
@@ -481,7 +481,7 @@ def _tab_importar(ctx: ViewContext, rol: str) -> None:
 
     if resultado.errores:
         st.error("Hay errores en algunas filas. Corrígelas y vuelve a subir el archivo; no se importó nada.")
-        tabla_html(
+        lista_tarjetas(
             [{"fila": e.fila, "columna": e.columna, "mensaje": e.mensaje} for e in resultado.errores],
             [{"clave": "fila", "titulo": "Fila", "tipo": "numero"}, {"clave": "columna", "titulo": "Columna"},
              {"clave": "mensaje", "titulo": "Qué corregir", "destacar": True}],
@@ -489,7 +489,7 @@ def _tab_importar(ctx: ViewContext, rol: str) -> None:
 
     if resultado.advertencias:
         st.warning("Hay advertencias (no bloquean la importación):")
-        tabla_html(
+        lista_tarjetas(
             [{"fila": a.fila, "columna": a.columna, "mensaje": a.mensaje} for a in resultado.advertencias],
             [{"clave": "fila", "titulo": "Fila", "tipo": "numero"}, {"clave": "columna", "titulo": "Columna"},
              {"clave": "mensaje", "titulo": "Advertencia"}],
@@ -498,7 +498,7 @@ def _tab_importar(ctx: ViewContext, rol: str) -> None:
     if resultado.filas_validas:
         titulo_seccion("Vista previa de lo que se va a importar")
         vista = resultado.filas_validas[:50]
-        tabla_html(
+        lista_tarjetas(
             vista,
             [{"clave": "nombre", "titulo": "Producto", "destacar": True}, {"clave": "categoria", "titulo": "Categoría"},
              {"clave": "precio", "titulo": "Precio", "tipo": "dinero"},
@@ -757,7 +757,7 @@ def _tab_integridad(ctx: ViewContext, rol: str) -> None:
             st.error(f"Se encontraron {len(diferencias)} diferencia(s). Revisa el kardex de estos productos.")
             productos_todos = ctx.storage.read_sheet(schema.PRODUCTOS)
             nombres = dict(zip(productos_todos["id"].astype(str), productos_todos["nombre"].astype(str)))
-            tabla_html(
+            lista_tarjetas(
                 [
                     {"producto": nombres.get(str(d.producto_id), str(d.producto_id)),
                      "registrado": d.stock_en_hoja, "real": d.stock_recalculado, "diferencia": d.diferencia}

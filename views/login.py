@@ -39,11 +39,10 @@ def _registrar_ingreso(ctx: ViewContext, usuario_id: str) -> None:
 
 
 def _aviso_demo_publica() -> None:
-    """Demo pública de SAVA: muestra los usuarios ficticios y su clave."""
-    usuarios = " o ".join(f"**{u}**" for u, _ in demo_publica.USUARIOS_DEMO)
+    """Demo de SAVA: avisa que los datos son ficticios. Ni los usuarios ni la clave salen en la portada."""
     st.info(
-        f"**Demo pública de SAVA Stock Licencia.** Entre como {usuarios} (dueño o vendedora) con la "
-        f"contraseña **{demo_publica.CLAVE_DEMO}**. Negocio y datos ficticios; se renuevan cada día.",
+        "**Demostración de SAVA Stock Licencia.** Negocio y datos ficticios; se renuevan cada día. "
+        "El acceso se lo da su asesor de SAVA.",
         icon=":material/science:",
     )
 

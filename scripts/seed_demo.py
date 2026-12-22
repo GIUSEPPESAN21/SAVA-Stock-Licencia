@@ -123,7 +123,11 @@ class _RelojDelDia:
         return dt_local.astimezone(UTC)
 
 
-def crear_usuarios_demo(storage) -> dict[str, str]:
+# Solo para correr el programa en el computador y para las pruebas. La demo en línea usa el secreto `DEMO_CLAVE`.
+CLAVE_DESARROLLO = "Demo-12345"
+
+
+def crear_usuarios_demo(storage, clave: str = CLAVE_DESARROLLO) -> dict[str, str]:
     """Crea un admin y una vendedora ficticios. Devuelve {"admin": id, "vendedor": id}."""
     from core.auth import crear_usuario
     from core.permissions import ADMIN, VENDEDOR
@@ -131,11 +135,11 @@ def crear_usuarios_demo(storage) -> dict[str, str]:
     ids: dict[str, str] = {}
     with storage.transaction() as tx:
         ids["admin"] = crear_usuario(
-            tx, nombre="Admin Demo", usuario="admin.demo", password_plano="Demo-12345", rol=ADMIN,
+            tx, nombre="Admin Demo", usuario="admin.demo", password_plano=clave, rol=ADMIN,
             must_change_password=False, permitir_sin_sesion=True,
         )
         ids["vendedor"] = crear_usuario(
-            tx, nombre="Vendedora Demo", usuario="vendedora.demo", password_plano="Demo-12345", rol=VENDEDOR,
+            tx, nombre="Vendedora Demo", usuario="vendedora.demo", password_plano=clave, rol=VENDEDOR,
             must_change_password=False, permitir_sin_sesion=True,
         )
     return ids
@@ -605,7 +609,8 @@ def reponer_mercancia(
     return len(candidatos)
 
 
-def poblar_demo(storage, dias: int = 90, ventas_por_dia: int = 40, seed: int = SEED_POR_DEFECTO, fecha_inicio: date | None = None) -> dict:
+def poblar_demo(storage, dias: int = 90, ventas_por_dia: int = 40, seed: int = SEED_POR_DEFECTO, fecha_inicio: date | None = None,
+                clave: str = CLAVE_DESARROLLO) -> dict:
     """Orquesta la generación completa: usuarios, catálogo y `dias` días de
     ventas/devoluciones. NO hace cierres de mes (eso lo orquesta
     `scripts/smoke_e2e.py`, que necesita intercalarlos entre días)."""
@@ -613,7 +618,7 @@ def poblar_demo(storage, dias: int = 90, ventas_por_dia: int = 40, seed: int = S
     if fecha_inicio is None:
         fecha_inicio = date(2025, 9, 1)
 
-    usuarios = crear_usuarios_demo(storage)
+    usuarios = crear_usuarios_demo(storage, clave)
     productos = crear_catalogo_y_proveedores(storage, rng, fecha_referencia=fecha_inicio)
 
     historial_vendido: list[dict] = []

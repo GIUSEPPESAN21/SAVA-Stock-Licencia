@@ -30,7 +30,7 @@ from core.ui import (
     fila_html,
     boton_ver_mas,
     limite_paginado,
-    tabla_html,
+    lista_tarjetas,
     card,
     chip_estado,
     confirmacion_coincide,
@@ -563,7 +563,7 @@ def _registro_seguridad(ctx: ViewContext) -> None:
             for _, fila in eventos.iterrows()
         ]
         limite = limite_paginado("ajustes_registro", "fijo", paso=15)
-        tabla_html(
+        lista_tarjetas(
             filas[:limite],
             [
                 {"clave": "fecha", "titulo": "Fecha", "tipo": "fecha_utc"},

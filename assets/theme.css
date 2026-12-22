@@ -915,72 +915,42 @@ button:focus-visible {
 }
 
 /* ======================================================================
-   Tablas y listas de marca (core.ui.tabla_html / fila_html / barras_ranking)
+   Tarjetas y listas de marca (core.ui.lista_tarjetas / fila_html / barras_ranking)
    ====================================================================== */
-.ot-tabla-wrap {
+.ot-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
   width: 100%;
-  overflow-x: auto;
 }
-.ot-tabla {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-  font-variant-numeric: tabular-nums;
-}
-.ot-tabla th {
-  text-align: left;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--ot-texto-secundario);
-  padding: 0.45rem 0.75rem;
-  border-bottom: 2px solid var(--ot-rosa-veta);
-  white-space: nowrap;
-}
-.ot-tabla td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid #D3EFEA;
+.ot-item {
+  border: 1px solid var(--ot-rosa-veta);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  background: var(--ot-superficie);
   color: var(--ot-tinta);
-  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
-.ot-tabla tbody tr:last-child td { border-bottom: none; }
-.ot-tabla tbody tr:hover td { background: #F7FCFB; }
-.ot-tabla th.ot-tabla__dinero, .ot-tabla td.ot-tabla__dinero,
-.ot-tabla th.ot-tabla__numero, .ot-tabla td.ot-tabla__numero {
-  text-align: right;
-  white-space: nowrap;
+.ot-item__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.35rem 0.6rem;
 }
-.ot-tabla td.ot-tabla__fecha_utc, .ot-tabla td.ot-tabla__hora_utc { white-space: nowrap; color: var(--ot-texto-secundario); }
-.ot-tabla td.ot-tabla__destacar { font-weight: 600; }
-.ot-tabla__vacio { color: var(--ot-texto-secundario); }
-@media (max-width: 640px) {
-  .ot-tabla thead { display: none; }
-  .ot-tabla, .ot-tabla tbody, .ot-tabla tr, .ot-tabla td { display: block; width: 100%; }
-  .ot-tabla tr {
-    border: 1px solid var(--ot-rosa-veta);
-    border-radius: 12px;
-    margin-bottom: 0.6rem;
-    padding: 0.35rem 0.75rem;
-    background: var(--ot-superficie);
-  }
-  .ot-tabla td {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    border-bottom: 1px dashed #D3EFEA;
-    padding: 0.4rem 0;
-    text-align: right !important;
-  }
-  .ot-tabla td::before {
-    content: attr(data-etiqueta);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ot-texto-secundario);
-    text-align: left;
-  }
+.ot-item__titulo { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ot-item__datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.1rem;
+  margin-top: 0.5rem;
 }
+.ot-item__dato { display: flex; flex-direction: column; min-width: 0; }
+.ot-item__etiqueta { font-size: 0.75rem; color: var(--ot-texto-secundario); }
+.ot-item__valor { font-size: 0.95rem; overflow-wrap: anywhere; }
+.ot-item__destacar { font-weight: 700; }
+.ot-item__vacio { color: var(--ot-texto-secundario); }
 
 /* Barras de ranking */
 .ot-barras { display: flex; flex-direction: column; gap: 0.7rem; }
@@ -1070,16 +1040,6 @@ button:focus-visible {
   margin-bottom: 0 !important;
 }
 .ot-fila { padding: 0.15rem 0; }
-/* Sin las líneas verticales que Streamlit pone a las tablas de markdown */
-.ot-tabla, .ot-tabla th, .ot-tabla td {
-  border-left: none !important;
-  border-right: none !important;
-  border-top: none !important;
-  background: transparent;
-}
-.ot-tabla th { border-bottom: 2px solid var(--ot-rosa-veta) !important; }
-.ot-tabla td { border-bottom: 1px solid #D3EFEA !important; }
-.ot-tabla tbody tr:last-child td { border-bottom: none !important; }
 /* Cabecera compacta del detalle que se abre bajo una fila */
 .ot-detalle__cabecera {
   display: flex;
@@ -1092,7 +1052,7 @@ button:focus-visible {
 /* Causa medida: [data-testid="stMarkdownContainer"] trae margin-bottom:-1rem
    (-18px); el contenido de filas, tablas y barras se salía 18px de su caja. */
 [data-testid="stMarkdownContainer"]:has(> .ot-fila),
-[data-testid="stMarkdownContainer"]:has(> .ot-tabla-wrap),
+[data-testid="stMarkdownContainer"]:has(> .ot-lista),
 [data-testid="stMarkdownContainer"]:has(> .ot-barras),
 [data-testid="stMarkdownContainer"]:has(> .ot-detalle__cabecera) {
   margin-bottom: 0 !important;
@@ -1172,8 +1132,6 @@ button:focus-visible {
   .ot-fila__meta { font-size: 12px; }
   .ot-fila__valor { font-size: 15.5px; }
   .ot-chip { font-size: 12.5px; padding: 0.12rem 0.5rem; }
-  .ot-tabla { font-size: 14px; }
-  .ot-tabla td::before { font-size: 11px; }
   .ot-barra__etiqueta, .ot-barra__valor { font-size: 14px; }
   .ot-barra__detalle { font-size: 12px; }
 

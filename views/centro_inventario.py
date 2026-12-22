@@ -15,7 +15,18 @@ import streamlit as st
 from core import centro, schema
 from core.money import format_cop
 from core.permissions import PermisoDenegadoError, tiene_capacidad
-from core.ui import card, chip_estado, estado_vacio, guia, kpi_card, tabla_html, titulo_seccion
+from core.ui import (
+    boton_ver_mas,
+    card,
+    chip_estado,
+    estado_vacio,
+    guia,
+    kpi_card,
+    limite_paginado,
+    lista_tarjetas,
+    md_seguro,
+    titulo_seccion,
+)
 from views import ViewContext
 
 logger = logging.getLogger(__name__)
@@ -109,7 +120,7 @@ def _salud(ctx: ViewContext, rol: str, hoy) -> None:
             "margen": f"{f['margen_pct']} %",
         })
     with card(acento="superior", key="ot-card-centro-salud"):
-        tabla_html(
+        lista_tarjetas(
             filas,
             [{"clave": "alerta_html", "titulo": "Estado", "tipo": "html"},
              {"clave": "nombre", "titulo": "Producto", "destacar": True},
@@ -140,7 +151,7 @@ def _pedido(ctx: ViewContext, rol: str, hoy) -> None:
     for indice, (proveedor, grupo) in enumerate(pedido.groupby("proveedor", sort=True)):
         with card(acento="izquierdo", key=f"ot-card-pedido-{indice}"):
             titulo_seccion(f"{html.escape(str(proveedor))} · {format_cop(int(grupo['costo_estimado'].sum()))}", centrado=False)
-            tabla_html(
+            lista_tarjetas(
                 grupo.to_dict("records"),
                 [{"clave": "nombre", "titulo": "Producto", "destacar": True},
                  {"clave": "stock", "titulo": "Hay", "tipo": "numero"},
@@ -173,7 +184,7 @@ def _kardex(ctx: ViewContext, rol: str, hoy) -> None:
     b.metric("Salidas", int(k["salida"].sum()))
     c.metric("Saldo actual", int(k["saldo"].iloc[-1]))
     with card(acento="superior", key="ot-card-centro-kardex"):
-        tabla_html(
+        lista_tarjetas(
             k.iloc[::-1].to_dict("records"),
             [{"clave": "fecha", "titulo": "Fecha"},
              {"clave": "movimiento", "titulo": "Movimiento", "destacar": True},
@@ -201,21 +212,14 @@ def _toma(ctx: ViewContext, rol: str) -> None:
     cat = st.selectbox("Categoría a contar", ["Todas", *categorias], key="centro_toma_categoria")
     base = salud if cat == "Todas" else salud[salud["categoria"] == cat]
     base = base.sort_values("nombre")[["producto_id", "nombre", "stock"]].reset_index(drop=True)
-    st.caption("Escribe lo que contaste en la columna «Contado». Deja vacío lo que no contaste.")
-    editado = st.data_editor(
-        base.assign(contado=pd.Series([None] * len(base), dtype="Int64")),
-        key=f"centro_toma_editor_{cat}",
-        hide_index=True,
-        width="stretch",
-        disabled=["producto_id", "nombre", "stock"],
-        column_config={
-            "producto_id": st.column_config.TextColumn("Código"),
-            "nombre": st.column_config.TextColumn("Producto"),
-            "stock": st.column_config.NumberColumn("Sistema", format="%d"),
-            "contado": st.column_config.NumberColumn("Contado", min_value=0, step=1, format="%d"),
-        },
-    )
-    conteos = {str(r.producto_id): int(r.contado) for r in editado.itertuples() if pd.notna(r.contado)}
+    texto = st.text_input("Buscar producto", placeholder="Nombre", key="centro_toma_buscar").strip().lower()
+    if texto:
+        base = base[base["nombre"].str.lower().str.contains(texto, regex=False)]
+    st.caption("Escribe en «Contado» lo que hay de verdad. Deja vacío lo que no contaste.")
+    contados: dict[str, int] = st.session_state.setdefault(_TOMA, {})
+    _casillas_toma(base, contados, f"{cat}|{texto}")
+    activos = set(salud["producto_id"].astype(str))
+    conteos = {pid: n for pid, n in contados.items() if pid in activos}
     if not conteos:
         return
     plan = centro.planear_conteo(ctx.storage, rol, conteos)
@@ -226,7 +230,7 @@ def _toma(ctx: ViewContext, rol: str) -> None:
         f"{len(plan)} diferencias · {int(plan['diferencia'].sum()):+d} und. · "
         f"{format_cop(int(plan['valor_diferencia'].sum()))} a costo", "alerta", icono="rule"),
         unsafe_allow_html=True)
-    tabla_html(plan.to_dict("records"),
+    lista_tarjetas(plan.to_dict("records"),
                [{"clave": "nombre", "titulo": "Producto", "destacar": True},
                 {"clave": "sistema", "titulo": "Sistema", "tipo": "numero"},
                 {"clave": "contado", "titulo": "Contado", "tipo": "numero"},
@@ -242,8 +246,42 @@ def _toma(ctx: ViewContext, rol: str) -> None:
             st.error(str(exc))
             return
         st.toast(f"Toma guardada: {len(aplicado)} productos ajustados.", icon=":material/task_alt:")
-        st.session_state.pop(f"centro_toma_editor_{cat}", None)
+        _olvidar_toma()
         ctx.rerun()
+
+
+_TOMA = "centro_toma_contados"
+
+
+def _anotar_conteo(pid: str) -> None:
+    valor = st.session_state.get(f"centro_toma_{pid}")
+    if valor is None:
+        st.session_state[_TOMA].pop(pid, None)
+    else:
+        st.session_state[_TOMA][pid] = int(valor)
+
+
+def _olvidar_toma() -> None:
+    for pid in st.session_state.pop(_TOMA, {}):
+        st.session_state.pop(f"centro_toma_{pid}", None)
+
+
+def _casillas_toma(base: pd.DataFrame, contados: dict[str, int], filtro: str) -> None:
+    """Una tarjeta por producto con su casilla «Contado». Lo escrito se conserva al cambiar de filtro o de página."""
+    if base.empty:
+        estado_vacio("Ningún producto con ese filtro.", icono="search_off")
+        return
+    limite = min(len(base), limite_paginado("centro_toma", filtro, paso=12))
+    filas = list(base.head(limite).itertuples())
+    for inicio in range(0, len(filas), 3):
+        for columna, r in zip(st.columns(3), filas[inicio:inicio + 3], strict=False):
+            pid = str(r.producto_id)
+            with columna, st.container(border=True):
+                st.markdown(f"**{md_seguro(r.nombre)}**")
+                st.number_input(f"Contado (sistema: {int(r.stock)})", min_value=0, step=1, value=contados.get(pid),
+                                placeholder="Sin contar", key=f"centro_toma_{pid}",
+                                on_change=_anotar_conteo, args=(pid,))
+    boton_ver_mas("centro_toma", len(base), limite)
 
 
 # --------------------------------------------------------------------- precios
@@ -269,7 +307,7 @@ def _precios(ctx: ViewContext, rol: str) -> None:
     perdida = int((cambios["precio_nuevo"] < cambios["costo"]).sum())
     if perdida:
         st.warning(f"{perdida} productos quedarían por debajo del costo.")
-    tabla_html(cambios.assign(m_a=cambios["margen_actual"].map(lambda v: f"{v} %"),
+    lista_tarjetas(cambios.assign(m_a=cambios["margen_actual"].map(lambda v: f"{v} %"),
                               m_n=cambios["margen_nuevo"].map(lambda v: f"{v} %")).to_dict("records"),
                [{"clave": "nombre", "titulo": "Producto", "destacar": True},
                 {"clave": "categoria", "titulo": "Categoría"},
