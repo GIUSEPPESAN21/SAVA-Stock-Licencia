@@ -1,5 +1,8 @@
 # Cambios
 
+## Colores y tarjeta de SAVA · 2026-12-22
+- Tarjeta de SAVA nueva: colibrí, nombre, lema, WhatsApp e Instagram, con una franja del color del negocio.
+
 ## 1.3.0 · 22-dic-2026
 - **La portada de la demo ya no muestra usuarios ni clave.** La clave sale del secreto `DEMO_CLAVE`; al cambiarla (o si un
   visitante cambia la de un usuario) la demo se rehace sola.
