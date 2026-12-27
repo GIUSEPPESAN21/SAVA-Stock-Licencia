@@ -1,5 +1,16 @@
 # Cambios
 
+## Sesión de 12 horas · 27-dic-2026
+- **Ya no hay que iniciar sesión a cada rato.** La sesión dura **12 horas** desde que la persona entra y se mantiene
+  aunque recargue la página, cierre la pestaña del celular o se corte la conexión con el servidor. Al entrar, el
+  navegador guarda una ficha firmada (cookie) que no lleva la clave. A las 12 horas se cierra sola, aunque la estén
+  usando.
+- Sin uso, la sesión también aguanta 12 horas (antes 8). El valor viejo guardado en la base (480 minutos) se toma como
+  12 horas; un valor distinto que haya elegido un administrador en Ajustes se respeta (entre 5 minutos y 12 horas).
+- **Cerrar sesión** anula la ficha en el servidor y la borra del navegador. Cambiar o restablecer la clave, desactivar
+  la cuenta o cambiarle el perfil invalida las fichas de todos sus dispositivos. El cambio obligatorio de clave se sigue
+  pidiendo.
+
 ## 1.4.0 · 27-dic-2026
 - **Escáner con la cámara del celular** (sin lector USB): en Vender agrega el producto a la cuenta; en Inventario busca,
   elige el producto en Entrada de mercancía y Conteo físico, y llena el código al crear un producto. Mismo componente

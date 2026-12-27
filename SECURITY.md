@@ -70,6 +70,20 @@ Si encuentras una falla, no abras un issue público. Escríbenos por WhatsApp a 
   mínimo, uno por servidor (no por pestaña), y nunca encima de un conflicto: el conflicto lo resuelve un administrador
   en Ajustes, como antes.
 
+## Sesión de 12 horas en una cookie firmada (dic-2026)
+
+- Al entrar, el navegador guarda la cookie `sava_licencia_sesion` con una **ficha firmada** (HMAC-SHA256,
+  `core/sesion.py`). La ficha **no lleva la clave ni su hash**: lleva el id del usuario, el perfil, el `session_epoch`,
+  una huella corta del hash de la clave, la hora de entrada y un número al azar. Se compara en tiempo constante
+  (`hmac.compare_digest`) y se rechaza si mide más de 1024 caracteres o tiene otra forma.
+- La llave de firma se deriva de los secrets del servidor (`SESION_SECRETO` si existe; si no, de los que ya usa la
+  app). Nunca va en el código, en la URL ni en los registros. Sin secrets (en local), una al azar por proceso.
+- Cookie con `path=/`, `SameSite=Lax`, `Secure` en https y `max-age` = lo que le queda a la sesión. La ficha nunca va
+  en la URL ni en parámetros.
+- Vence a las **12 horas** de haber entrado, aunque la usen. Sin uso, según Ajustes (por defecto 12 horas).
+- «Cerrar sesión» la anula en el servidor (aunque el navegador la conserve) y la borra. Cambiar o restablecer la clave,
+  desactivar la cuenta o cambiarle el perfil invalida todas sus fichas.
+
 ## Pasos de cuenta (los hace el dueño de SAVA)
 
 - GitHub → Settings → *Code security*: activar *Dependabot alerts*, *Dependabot security updates*, *Secret scanning* y *Push protection*.

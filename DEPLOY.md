@@ -33,7 +33,11 @@ GITHUB_TOKEN = "github_pat_..."
 GITHUB_REPO = "GIUSEPPESAN21/SAVA-Stock-Licencia-Database"
 DEMO_PUBLICA = "si"
 DEMO_CLAVE = "clave-de-la-demo"   # la escribe quien hace la demostración; no sale en pantalla
+SESION_SECRETO = "cambia-esto"    # opcional: firma las sesiones de 12 horas (texto largo al azar)
 ```
+
+`SESION_SECRETO` es opcional: sin él, la firma de las sesiones sale de los otros secrets. Si se cambia, todas las
+sesiones abiertas se cierran y cada persona vuelve a entrar una vez.
 
 5. Deploy y abrir la app una vez: la demo se arma sola (usuarios `admin.demo` y `vendedora.demo`,
    con la clave del secreto `DEMO_CLAVE`), se guarda en el repositorio privado y se renueva cada día. Ni los
