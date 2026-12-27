@@ -20,7 +20,13 @@ __all__ = [
     "estado_conexion",
     "sincronizar_ahora",
     "resolver_conflicto",
+    "REINTENTO_AUTOMATICO_S",
+    "debe_reintentar",
 ]
+
+# Cada cuánto, como mínimo, la app vuelve a intentar sola publicar lo pendiente (una caída de red no espera a
+# que alguien guarde otra cosa o entre a Ajustes).
+REINTENTO_AUTOMATICO_S = 30
 
 OPCION_USAR_NUBE = "nube"
 OPCION_CONSERVAR_LOCAL = "local"
@@ -65,3 +71,11 @@ def resolver_conflicto(storage: Any, rol: str | None, opcion: str) -> Any:
     if opcion == OPCION_CONSERVAR_LOCAL:
         return storage.resolver_conflicto_conservar_local()
     raise ValueError(f"Opción de resolución inválida: {opcion!r}")
+
+
+def debe_reintentar(sync_enabled: bool, pendientes: int, en_conflicto: bool, segundos_desde_ultimo: float | None,
+                    intervalo: float = REINTENTO_AUTOMATICO_S) -> bool:
+    """¿Toca reintentar ya la publicación pendiente? Nunca con un conflicto: eso lo decide un administrador."""
+    if not sync_enabled or en_conflicto or pendientes <= 0:
+        return False
+    return segundos_desde_ultimo is None or segundos_desde_ultimo >= intervalo

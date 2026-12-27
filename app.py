@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import html
 import importlib
+import threading
+import time
 from pathlib import Path
 
 import streamlit as st
@@ -31,6 +33,7 @@ from core.config_inicial import claves_faltantes, completar_config_faltante
 from core.demo_mode import demo_activo, render_aviso_datos_prueba
 from core.permissions import MAESTRO, PermisoDenegadoError, nombre_rol
 from core.storage import BaseDeDatosNoDisponibleError, Storage
+from core.sincronizacion import debe_reintentar
 from core.timeutil import now_utc, parse_iso_utc, to_iso_utc
 from core.ui import (
     ICONOS_VISTA,
@@ -47,6 +50,8 @@ from core.ui import (
     validar_password,
 )
 from views import ViewContext, vistas_visibles_para_rol
+from views.avisos import mostrar as mostrar_avisos
+from views.avisos import vigilar_conexion
 
 # A3/A2: favicon real generado por `scripts/build_logo_assets.py`. Si el
 # entorno todavía no corrió ese script (p.ej. un checkout nuevo), se
@@ -205,9 +210,39 @@ def _vista_base_no_disponible() -> None:
     pie_pagina()
 
 
+_REINTENTO = {"ultimo": None}  # monotónico del último reintento automático (uno por servidor, no por pestaña)
+_REINTENTO_LOCK = threading.Lock()
+
+
+def _reintentar_si_toca(storage) -> None:
+    """Si quedaron cambios sin subir (se cayó internet), se vuelven a subir solos, sin esperar otro guardado."""
+    estado = storage.sync_status()
+    with _REINTENTO_LOCK:
+        ultimo = _REINTENTO["ultimo"]
+        desde = None if ultimo is None else time.monotonic() - ultimo
+        if not debe_reintentar(bool(getattr(storage, "sync_enabled", False)), int(getattr(estado, "pendientes", 0)),
+                               bool(getattr(estado, "en_conflicto", False)), desde):
+            return
+        _REINTENTO["ultimo"] = time.monotonic()
+    try:
+        storage.sincronizar_ahora()  # nunca propaga un error de red: queda pendiente para el siguiente intento
+    except Exception as exc:  # noqa: BLE001 - el indicador nunca tumba la pantalla
+        mensaje_error_amable(exc, contexto="reintento_sync")
+
+
+@st.fragment(run_every=15)
 def _indicador_conexion(storage) -> None:
     """Chip discreto en la barra lateral: nube sincronizada / pendiente /
-    conflicto / modo local. Texto + icono, nunca solo color."""
+    conflicto / modo local. Texto + icono, nunca solo color.
+
+    Se refresca solo cada 15 s: reintenta subir lo pendiente, avisa una vez si la conexión se cae o vuelve, y
+    muestra cualquier aviso «Cambio guardado» que haya quedado en cola."""
+    if getattr(storage, "sync_enabled", False):
+        _reintentar_si_toca(storage)
+        estado = storage.sync_status()
+        vigilar_conexion(int(getattr(estado, "pendientes", 0)) > 0, getattr(estado, "ultimo_error", None),
+                         bool(getattr(estado, "en_conflicto", False)))
+    mostrar_avisos()
     if not getattr(storage, "sync_enabled", False):
         html = chip_estado("Modo local (sin nube)", "info", icono="computer")
     else:
@@ -360,6 +395,7 @@ def _render_app(storage, sesion: dict) -> None:
     except Exception as exc:  # nunca una traza de Python visible (§6)
         mensaje, _codigo = mensaje_error_amable(exc, contexto=f"vista:{vista['key']}")
         st.error(mensaje)
+    mostrar_avisos()  # «Cambio guardado» de lo que se guardó en esta recarga o justo antes de recargar
 
 
 # ----------------------------------------------------------------- main

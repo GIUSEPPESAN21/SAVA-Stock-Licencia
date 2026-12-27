@@ -15,6 +15,7 @@ import pandas as pd
 import streamlit as st
 
 from core import costing, etiquetas, importer, inventory, schema
+from core.busqueda import opcion_por_codigo
 from core.money import DineroInvalidoError, format_cop
 from core.permissions import PermisoDenegadoError, requerir, tiene_capacidad
 from core.schema import SEDE_PRINCIPAL
@@ -30,9 +31,12 @@ from core.ui import (
     encabezado_pagina,
     estado_vacio,
     guia,
+    md_seguro,
     titulo_seccion,
 )
 from views import ViewContext
+from views.avisos import avisar
+from views.escaner import con_camara
 
 logger = logging.getLogger(__name__)
 
@@ -95,6 +99,9 @@ def _tab_productos(ctx: ViewContext, rol: str) -> None:
         return
 
     with card(acento="superior", key="ot-card-superior-inv-filtros"):
+        leido = con_camara("inv_buscar", "Buscar escaneando con la cámara del celular", "📷 Escanear para buscar")
+        if leido:
+            st.session_state["inv_busqueda"] = leido  # antes de dibujar el campo: la lista se filtra al instante
         col1, col2, col3, col4 = st.columns([2, 1, 1, 2])
         with col1:
             busqueda = st.text_input("Buscar por nombre o código de barras", key="inv_busqueda", icon=":material/search:")
@@ -175,6 +182,9 @@ def _fila_producto(ctx: ViewContext, rol: str, fila, abierto, productos: pd.Data
 
 
 def _form_nuevo_producto(ctx: ViewContext, rol: str) -> None:
+    leido = con_camara("inv_nuevo_codigo", "Leer el código de barras con la cámara", "📷 Leer código del producto")
+    if leido:
+        st.session_state["inv_nuevo_codigo_barras"] = leido
     with st.form("form_nuevo_producto"):
         nombre = st.text_input("Nombre *")
         c1, c2 = st.columns(2)
@@ -182,7 +192,7 @@ def _form_nuevo_producto(ctx: ViewContext, rol: str) -> None:
             categoria = st.text_input("Categoría")
             color = st.text_input("Color")
             talla_tamano = st.text_input("Talla / tamaño")
-            codigo_barras = st.text_input("Código de barras (opcional)")
+            codigo_barras = st.text_input("Código de barras (opcional)", key="inv_nuevo_codigo_barras")
         with c2:
             costo = st.number_input("Costo", min_value=0, step=1000, format="%d")
             precio = st.number_input("Precio de venta", min_value=0, step=1000, format="%d")
@@ -224,7 +234,7 @@ def _form_nuevo_producto(ctx: ViewContext, rol: str) -> None:
         st.error(_mensaje_amigable(exc, "crear producto"))
         return
 
-    st.success(f"Producto '{resultado['id']}' creado.")
+    avisar(f"Producto '{resultado['id']}' creado")
     for advertencia in resultado["advertencias"]:
         st.warning(advertencia.mensaje)
     ctx.rerun()
@@ -282,7 +292,7 @@ def _form_editar_producto(ctx: ViewContext, rol: str, producto_id: str, producto
             st.error(_mensaje_amigable(exc, "editar producto"))
             return
 
-        st.success("Producto actualizado.")
+        avisar("Producto actualizado")
         for advertencia in resultado["advertencias"]:
             st.warning(advertencia.mensaje)
         ctx.rerun()
@@ -310,8 +320,21 @@ def _cambiar_estado(ctx: ViewContext, rol: str, producto_id: str, *, activo: boo
     except Exception as exc:  # pragma: no cover - defensivo
         st.error(_mensaje_amigable(exc, "cambiar estado de producto"))
         return
-    st.success("Hecho.")
+    avisar("Producto activado" if activo else "Producto desactivado")
     ctx.rerun()
+
+
+def _elegir_escaneando(productos: pd.DataFrame, opciones: dict[str, str], clave_lista: str) -> None:
+    """Escanear con el celular deja elegido el producto en la lista de abajo, sin buscarlo a mano."""
+    leido = con_camara(clave_lista, texto_boton="📷 Escanear producto")
+    if not leido:
+        return
+    etiqueta = opcion_por_codigo(productos, opciones, leido)
+    if etiqueta is None:
+        st.warning(f"El código {md_seguro(leido)} no está en ningún producto activo. Búscalo en la lista o créalo en "
+                   "«Productos».", icon=":material/barcode_reader:")
+        return
+    st.session_state[clave_lista] = etiqueta
 
 
 # ----------------------------------------------------------- Entrada
@@ -333,8 +356,9 @@ def _tab_entrada(ctx: ViewContext, rol: str) -> None:
     opciones = {f"{fila['id']} · {fila['nombre']}": fila["id"] for _, fila in productos.iterrows()}
 
     with card(acento="superior"):
+        _elegir_escaneando(productos, opciones, "inv_entrada_producto")
         with st.form("form_entrada_mercancia"):
-            seleccion = st.selectbox("Producto *", options=list(opciones.keys()))
+            seleccion = st.selectbox("Producto *", options=list(opciones.keys()), key="inv_entrada_producto")
             cantidad = st.number_input("Cantidad que entra *", min_value=1, step=1, format="%d")
             costo_unitario = st.number_input("Costo unitario de esta entrada *", min_value=0, step=1000, format="%d")
             proveedor_id = st.text_input("Proveedor (id, opcional)")
@@ -369,10 +393,7 @@ def _tab_entrada(ctx: ViewContext, rol: str) -> None:
         st.error(_mensaje_amigable(exc, "registrar entrada de mercancía"))
         return
 
-    st.success(
-        f"Entrada registrada. Stock nuevo: {resultado['stock_nuevo']}. "
-        f"Costo promedio nuevo: {format_cop(resultado['costo_nuevo'])}."
-    )
+    avisar(f"Entrada registrada. Stock nuevo: {resultado['stock_nuevo']}")
     ctx.rerun()
 
 
@@ -398,8 +419,9 @@ def _tab_conteo(ctx: ViewContext, rol: str) -> None:
     }
 
     with card(acento="superior"):
+        _elegir_escaneando(productos, opciones, "inv_conteo_producto")
         with st.form("form_conteo_fisico"):
-            seleccion = st.selectbox("Producto *", options=list(opciones.keys()))
+            seleccion = st.selectbox("Producto *", options=list(opciones.keys()), key="inv_conteo_producto")
             cantidad_contada = st.number_input("Cantidad contada *", min_value=0, step=1, format="%d")
             motivo = st.text_area("Motivo del ajuste (obligatorio solo si hay diferencia)")
             enviado = st.form_submit_button("Registrar conteo", type="primary", icon=":material/fact_check:")
@@ -429,12 +451,10 @@ def _tab_conteo(ctx: ViewContext, rol: str) -> None:
         return
 
     if resultado.diferencia == 0:
-        st.success("Sin diferencias: el conteo coincide con el sistema.")
-    else:
-        st.success(
-            f"Ajuste registrado. Diferencia: {resultado.diferencia:+d}. "
-            f"Stock sistema: {resultado.stock_sistema} → contado: {resultado.stock_contado}."
-        )
+        st.success("Sin diferencias: el conteo coincide con el sistema.")  # nada cambió: se queda en pantalla
+        return
+    avisar(f"Ajuste registrado. Diferencia: {resultado.diferencia:+d} (sistema {resultado.stock_sistema} → "
+           f"contado {resultado.stock_contado})")
     ctx.rerun()
 
 
@@ -528,7 +548,7 @@ def _tab_importar(ctx: ViewContext, rol: str) -> None:
             except Exception as exc:  # pragma: no cover - defensivo
                 st.error(_mensaje_amigable(exc, "aplicar importación"))
                 return
-            st.success(f"Se crearon {resumen['creados']} producto(s).")
+            avisar(f"Se crearon {resumen['creados']} producto(s)")
             ctx.rerun()
 
 
@@ -724,6 +744,7 @@ def _seccion_perfil_etiquetas(ctx: ViewContext, rol: str):
                 st.error(_mensaje_amigable(exc, "guardar perfil de etiquetas"))
             else:
                 st.success("Perfil guardado.")
+                avisar("Perfil de etiquetas guardado")
         with col_b:
             with st.popover("Hoja de prueba", icon=":material/grid_on:", use_container_width=True):
                 st.caption(

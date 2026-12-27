@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from core.busqueda import buscar_productos, normalizar, producto_por_codigo, stock_por_producto
+from core.busqueda import buscar_productos, normalizar, opcion_por_codigo, producto_por_codigo, stock_por_producto
 
 PRODUCTOS = pd.DataFrame(
     [
@@ -70,3 +70,11 @@ def test_faltantes_carrito_suma_lineas_repetidas():
         {"producto_id": "OT-3", "nombre": "OT-3", "pedido": 1, "disponible": 0},
     ]
     assert faltantes_carrito([], {}) == []
+
+
+def test_escanear_con_la_camara_elige_el_producto_de_la_lista():
+    opciones = {f"{r['id']} · {r['nombre']}": r["id"] for _, r in PRODUCTOS.iterrows()}
+    assert opcion_por_codigo(PRODUCTOS, opciones, "7701234567890") == "OT-000002 · Cartera de cuero negra"
+    assert opcion_por_codigo(PRODUCTOS, opciones, "20000003") == "OT-000003 · Mini bolso dorado"  # etiqueta propia
+    assert opcion_por_codigo(PRODUCTOS, opciones, "0000000000000") is None
+    assert opcion_por_codigo(PRODUCTOS, {}, "7701234567890") is None  # producto fuera de la lista (p.ej. inactivo)

@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.4.0 · 27-dic-2026
+- **Escáner con la cámara del celular** (sin lector USB): en Vender agrega el producto a la cuenta; en Inventario busca,
+  elige el producto en Entrada de mercancía y Conteo físico, y llena el código al crear un producto. Mismo componente
+  de SAVA Stock y SAVA Basic (lector nativo del navegador o @zxing/library 0.23.0, Apache-2.0, copiado en el
+  repositorio). Lee EAN-13, EAN-8, UPC-A, UPC-E y Code 128, incluidas las etiquetas internas «20xxxxxx».
+- **«Cambio guardado» en cada guardado**: venta, entrada, conteo, productos, toma de inventario, precios, cuadre de caja,
+  anulaciones, devoluciones, usuarios y ajustes dejan un aviso corto. Antes el mensaje verde se borraba al recargar la
+  pantalla y no se alcanzaba a ver.
+- **La nube se pone al día sola**: si se cayó internet y quedaron cambios sin subir, la app los vuelve a subir cada
+  30 segundos como mínimo, sin esperar a otro guardado. Avisa una vez cuando la conexión se cae y cuando vuelve.
+
 ## Colores y tarjeta de SAVA · 2026-12-22
 - Tarjeta de SAVA nueva: logo oficial en blanco, nombre, lema y botones de WhatsApp e Instagram, con una franja del color del negocio.
 

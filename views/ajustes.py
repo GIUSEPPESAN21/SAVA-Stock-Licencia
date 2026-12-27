@@ -46,6 +46,7 @@ from core.ui import (
     validar_password,
 )
 from views import ViewContext
+from views.avisos import avisar
 
 CLAVE_NEGOCIO_NOMBRE = "negocio_nombre"
 CLAVE_NEGOCIO_WHATSAPP = "negocio_whatsapp"
@@ -184,7 +185,7 @@ def _tab_negocio(ctx: ViewContext) -> None:
         mensaje, _codigo = mensaje_error_amable(exc, contexto="ajustes_negocio")
         st.error(mensaje)
     else:
-        st.success("Datos del negocio guardados.")
+        avisar("Datos del negocio guardados")
         ctx.rerun()
 
 
@@ -269,7 +270,7 @@ def _crear_usuario(ctx: ViewContext, nombre: str, usuario_nuevo: str, rol: str, 
         st.error(mensaje)
     else:
         st.session_state.pop("ajustes_clave_sugerida", None)
-        st.success(f"Usuario '{usuario_nuevo}' creado con clave temporal. Debe cambiarla al ingresar.")
+        avisar(f"Usuario '{usuario_nuevo}' creado con clave temporal")
         ctx.rerun()
 
 
@@ -339,6 +340,7 @@ def _panel_usuario(ctx: ViewContext, fila) -> None:
                         st.error(mensaje)
                     else:
                         st.success("Clave restablecida. Cópiala ahora: no se volverá a mostrar.")
+                        avisar("Clave restablecida")
                         st.code(clave, language=None)
             else:
                 st.markdown("**Estado**")
@@ -385,10 +387,10 @@ def _form_editar_usuario(ctx: ViewContext, fila) -> None:
             if not cambios:
                 st.info("No había cambios.")
             elif fila["id"] == ctx.usuario.id and "usuario" in cambios:
-                st.success("Guardado. Como cambiaste tu usuario, vuelve a ingresar con el nuevo.")
+                avisar("Como cambiaste tu usuario, vuelve a ingresar con el nuevo")
                 ctx.rerun()
             else:
-                st.success("Cambios guardados." + (" Sus sesiones abiertas se cerraron." if {"usuario", "rol"} & set(cambios) else ""))
+                avisar("Sus sesiones abiertas se cerraron" if {"usuario", "rol"} & set(cambios) else None)
                 ctx.rerun()
 
 
@@ -419,7 +421,7 @@ def _tab_datos_prueba(ctx: ViewContext) -> None:
                     st.error(mensaje)
                 else:
                     st.session_state.pop("ajustes_prueba_claves", None)
-                    st.success(f"Datos de prueba eliminados ({sum(quitadas.values())} registros).")
+                    avisar(f"Datos de prueba eliminados ({sum(quitadas.values())} registros)")
                     ctx.rerun()
         elif inicio_produccion.produccion_iniciada(ctx.storage):
             st.caption("La operación real ya empezó: no se crean más datos de prueba.")
@@ -500,7 +502,7 @@ def _seccion_inicio_produccion(ctx: ViewContext) -> None:
                 st.error(mensaje)
             else:
                 st.session_state.pop("ajustes_prueba_claves", None)
-                st.success(f"Listo: la app quedó limpia ({sum(borradas.values())} registros borrados). ¡A vender!")
+                avisar(f"La app quedó limpia ({sum(borradas.values())} registros borrados)")
                 ctx.rerun()
 
 
@@ -517,6 +519,7 @@ def _alternar_activo(ctx: ViewContext, storage, fila, activo_actual: bool) -> No
         st.error(mensaje)
     else:
         st.session_state.pop(f"ajustes_confirmar_{fila['id']}", None)
+        avisar("Usuario desactivado" if activo_actual else "Usuario activado")
         ctx.rerun()
 
 
@@ -657,7 +660,7 @@ def _tab_sincronizacion(ctx: ViewContext) -> None:
                         mensaje, _codigo = mensaje_error_amable(exc, contexto="resolver_conflicto")
                         st.error(mensaje)
                     else:
-                        st.success("Conflicto resuelto.")
+                        avisar("Conflicto resuelto")
                         ctx.rerun()
 
 

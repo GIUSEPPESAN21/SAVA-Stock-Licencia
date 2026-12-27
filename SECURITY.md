@@ -50,6 +50,26 @@ Si encuentras una falla, no abras un issue público. Escríbenos por WhatsApp a 
 - [ ] Cambios en acceso, pagos, datos personales o secretos llevan una prueba nueva que lo cubra.
 - [ ] Después de unir a `main`, se reinicia la app en Streamlit Cloud (*Reboot app*) y se verifica que abra.
 
+## Cámara y códigos de barras (dic-2026)
+
+- **Cámara en vivo** (`views/escaner_web/`, el mismo componente de SAVA Stock y SAVA Basic): el permiso de la cámara lo
+  pide el navegador y solo se usa cuando la persona activa «Escanear con la cámara del celular» y toca «Escanear». La
+  imagen se decodifica en el mismo celular; al servidor **solo llega el texto del código** (máximo 40 caracteres). La
+  cámara se apaga al leer, al cerrar o cambiar de pestaña y a los 90 segundos sin lectura. No se graba ni se guarda
+  ninguna imagen. Funciona solo en https (Streamlit Cloud lo es). El componente solo acepta mensajes de su página.
+- Lo leído se busca igual que lo que teclea el lector USB (`core.busqueda.producto_por_codigo`) y se muestra escapado
+  (`md_seguro`).
+- **Componente de terceros** copiado en el repositorio (sin CDN): `@zxing/library` 0.23.0, Apache-2.0, en
+  `views/escaner_web/zxing-library-0.23.0.min.js`, con su licencia en `views/escaner_web/LICENSE-zxing-library.txt`.
+  Detalle en `THIRD_PARTY_LICENSES.md`. No se agregó ninguna dependencia de Python.
+
+## Avisos «Cambio guardado» y conexión con la nube (dic-2026)
+
+- El aviso solo dice que algo quedó guardado y qué fue. Nunca muestra claves, tokens ni datos personales.
+- Si quedaron cambios sin subir a la nube (se cayó internet), la app los vuelve a subir sola cada 30 segundos como
+  mínimo, uno por servidor (no por pestaña), y nunca encima de un conflicto: el conflicto lo resuelve un administrador
+  en Ajustes, como antes.
+
 ## Pasos de cuenta (los hace el dueño de SAVA)
 
 - GitHub → Settings → *Code security*: activar *Dependabot alerts*, *Dependabot security updates*, *Secret scanning* y *Push protection*.

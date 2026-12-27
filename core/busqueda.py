@@ -17,7 +17,8 @@ import pandas as pd
 
 from core.etiquetas import codigo_para_producto, id_desde_codigo_interno, normalizar_lectura_escaner
 
-__all__ = ["normalizar", "buscar_productos", "producto_por_codigo", "stock_por_producto", "faltantes_carrito"]
+__all__ = ["normalizar", "buscar_productos", "producto_por_codigo", "opcion_por_codigo", "stock_por_producto",
+           "faltantes_carrito"]
 
 
 def normalizar(texto: object) -> str:
@@ -66,6 +67,18 @@ def producto_por_codigo(productos: pd.DataFrame, texto: str) -> pd.Series | None
     if not por_id.empty:
         return por_id.iloc[0]
     return None
+
+
+def opcion_por_codigo(productos: pd.DataFrame, opciones: dict[str, str], texto: str) -> str | None:
+    """Texto de la lista desplegable (`{texto: id}`) del producto con ese código escaneado; None si no hay.
+
+    Sirve para que escanear con la cámara deje elegido el producto en Entrada, Conteo o donde haya una lista.
+    """
+    fila = producto_por_codigo(productos, texto)
+    if fila is None:
+        return None
+    pid = str(fila["id"])
+    return next((etiqueta for etiqueta, valor in opciones.items() if str(valor) == pid), None)
 
 
 def stock_por_producto(stock: pd.DataFrame) -> dict[str, int]:

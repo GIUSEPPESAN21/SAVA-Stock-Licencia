@@ -28,6 +28,7 @@ from core.ui import (
     titulo_seccion,
 )
 from views import ViewContext
+from views.avisos import avisar
 
 logger = logging.getLogger(__name__)
 
@@ -245,7 +246,7 @@ def _toma(ctx: ViewContext, rol: str) -> None:
         except centro.CentroError as exc:
             st.error(str(exc))
             return
-        st.toast(f"Toma guardada: {len(aplicado)} productos ajustados.", icon=":material/task_alt:")
+        avisar(f"Toma guardada: {len(aplicado)} productos ajustados")
         _olvidar_toma()
         ctx.rerun()
 
@@ -323,6 +324,6 @@ def _precios(ctx: ViewContext, rol: str) -> None:
         except centro.CentroError as exc:
             st.error(str(exc))
             return
-        st.toast(f"Listo: {n} precios actualizados.", icon=":material/task_alt:")
+        avisar(f"{n} precios actualizados")
         st.session_state.pop("centro_precios_ok", None)
         ctx.rerun()

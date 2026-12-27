@@ -39,6 +39,8 @@ from core.ui import (
     titulo_seccion,
 )
 from views import ViewContext
+from views.avisos import avisar
+from views.escaner import con_camara
 
 _METODOS_LABEL = {
     "efectivo": "Efectivo",
@@ -211,8 +213,26 @@ def render(ctx: ViewContext) -> None:
         _panel_resumen(ctx, stock, sin_stock_permitido)
 
 
+def _agregar_escaneado(productos_activos, stock: dict, sin_stock_permitido: bool) -> None:
+    """Cámara del celular: el código leído entra a la cuenta como si lo hubiera tecleado el lector USB."""
+    leido = con_camara("vender", texto_boton="📷 Escanear producto")
+    if not leido:
+        return
+    fila = producto_por_codigo(productos_activos, leido)
+    if fila is None:
+        st.warning(f"El código {md_seguro(leido)} no está en ningún producto activo.", icon=":material/barcode_reader:")
+        return
+    if int(stock.get(str(fila["id"]), 0)) <= 0 and not sin_stock_permitido:
+        st.warning(f"{md_seguro(fila['nombre'])} está agotado.", icon=":material/block:")
+        return
+    # Se dibuja antes que el carrito y los pagos, así que aquí se puede fijar el estado de esos campos.
+    _cb_agregar_producto(fila)
+    st.toast(f"Agregado: {md_seguro(fila['nombre'])}", icon=":material/add_shopping_cart:")  # aún no se guarda
+
+
 def _panel_busqueda(productos_activos, stock: dict, sin_stock_permitido: bool) -> None:
     with card(acento="superior", key="ot-card-vender-buscar"):
+        _agregar_escaneado(productos_activos, stock, sin_stock_permitido)
         st.text_input(
             "Buscar por nombre, código o escanear",
             key="vender_q",
@@ -472,6 +492,7 @@ def _panel_resumen(ctx: ViewContext, stock: dict | None = None, sin_stock_permit
         st.error(f"No se pudo confirmar la venta: {exc} Código: VEN-001.")
     else:
         st.session_state.vender_recibo = venta
+        avisar(f"Venta {venta.numero} registrada")
         ctx.rerun()
 
 

@@ -39,6 +39,7 @@ from core.ui import (
     mensaje_error_amable,
 )
 from views import ViewContext
+from views.avisos import avisar
 
 _METODOS_LABEL = {
     "efectivo": "Efectivo",
@@ -320,7 +321,7 @@ def _formulario_edicion(ctx: ViewContext, venta) -> None:
             st.error(mensaje)
         else:
             if cambiados:
-                st.success("Venta actualizada. El cambio quedó en el registro de seguridad.")
+                avisar("Venta actualizada")
                 ctx.rerun()
             else:
                 st.info("No había cambios.")
@@ -339,7 +340,7 @@ def _formulario_anulacion(ctx: ViewContext, venta) -> None:
         except DevolucionInvalidaError as exc:
             st.error(f"No se pudo anular: {exc} Código: VTA-002.")
         else:
-            st.success("Venta anulada. El stock se repuso.")
+            avisar("Venta anulada. El stock se repuso")
             ctx.rerun()
 
 
@@ -386,5 +387,5 @@ def _formulario_devolucion(ctx: ViewContext, venta, items_venta) -> None:
         except (DevolucionInvalidaError, VentaNoEncontradaError) as exc:
             st.error(f"No se pudo registrar: {exc} Código: VTA-003.")
         else:
-            st.success(f"Devolución {dev.numero} registrada por {format_cop(dev.reembolso_monto)}.")
+            avisar(f"Devolución {dev.numero} registrada por {format_cop(dev.reembolso_monto)}")
             ctx.rerun()
