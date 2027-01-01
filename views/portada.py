@@ -31,6 +31,9 @@ _CSS = f"""<style>
 @font-face {{ font-family: 'SAVA Inter'; src: url('{_FUENTES}/inter-700.woff2') format('woff2'); font-weight: 700 900; }}
 [data-testid='stApp'], [data-testid='stMain'] {{ background: #F6F8FB !important; }}
 [data-testid='stHeader'] {{ background: transparent !important; }}
+/* Sin íconos de Streamlit arriba a la derecha: la portada se pinta antes de cargar `assets/theme.css`. */
+[data-testid='stToolbarActions'], [data-testid='stToolbarActionButton'], [data-testid='stMainMenu'],
+[data-testid='stAppDeployButton'], [data-testid='stDecoration'] {{ display: none !important; }}
 .st-key-sp_portada {{ max-width: 1120px; margin: 3.5vh auto 0 auto; }}
 .st-key-sp_portada, .st-key-sp_portada p, .st-key-sp_portada label, .st-key-sp_portada input,
 .st-key-sp_portada button, .st-key-sp_portada h3 {{ font-family: 'SAVA Inter', Inter, system-ui, sans-serif !important; }}

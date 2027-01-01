@@ -2,6 +2,7 @@
 
 ## Datos de SAVA al día · 2027-01-01
 - TikTok (@sava_soft) y YouTube (@savasoftware) llevan a las cuentas vigentes.
+- La portada ya no muestra los íconos de Streamlit (compartir, GitHub) arriba a la derecha.
 - SAVA NFC se presenta como chip con página web y pago Bre-B, sin reseñas de Google.
 - Los planes dicen lo mismo en todos los programas: el color y el logo del negocio también vienen en Basic.
 

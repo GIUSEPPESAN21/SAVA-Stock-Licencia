@@ -26,3 +26,8 @@ def test_basic_tambien_lleva_color_y_logo():
     fila = next(f for f in sava.COMPARATIVO if "logo" in f[0].lower())
     assert fila[1:] == ("si", "si", "si")
     assert "suma su marca" not in (RAIZ / "views" / "sava_info.py").read_text(encoding="utf-8")
+
+
+def test_portada_sin_iconos_de_streamlit():
+    css = (RAIZ / "views" / "portada.py").read_text(encoding="utf-8")
+    assert "[data-testid='stToolbarActions']" in css and "[data-testid='stMainMenu']" in css
