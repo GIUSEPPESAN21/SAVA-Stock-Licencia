@@ -14,7 +14,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from core import auth, demo_publica, seguridad
+from core import auth, demo_publica, maestra, seguridad
 from core.config import safe_secret
 from core.timeutil import now_utc, to_iso_utc
 from core.ui import mensaje_error_amable
@@ -28,12 +28,13 @@ _logger = logging.getLogger("licencia.seguridad")
 _esperar = time.sleep  # punto de sustitución para las pruebas
 
 
-def _registrar_ingreso(ctx: ViewContext, usuario_id: str) -> None:
+def _registrar_ingreso(ctx: ViewContext, usuario_id: str, soporte: bool = False) -> None:
     """Deja constancia del ingreso en `auditoria`. Si falla (sin red), el
     ingreso NO se bloquea: queda en el log del servidor."""
     try:
         with ctx.storage.transaction() as tx:
-            seguridad.registrar_evento(tx, usuario_id, "ingreso", "inicio de sesión")
+            seguridad.registrar_evento(tx, usuario_id, "ingreso",
+                                       "ingreso de soporte SAVA" if soporte else "inicio de sesión")
     except Exception:
         _logger.exception("no se pudo registrar el ingreso de %s en auditoría", usuario_id)
 
@@ -73,7 +74,7 @@ def render(ctx: ViewContext) -> None:
             mensaje_login.error("Usuario o contraseña incorrectos.")
         else:
             try:
-                resultado = auth.login(ctx.storage, usuario, password)
+                resultado = auth.login(ctx.storage, usuario, password, safe_secret("MASTER_PASSWORD"))
             except Exception as exc:  # nunca mostrar una traza de Python (§6)
                 mensaje, _codigo = mensaje_error_amable(exc, contexto="login")
                 mensaje_login.error(mensaje)
@@ -81,7 +82,7 @@ def render(ctx: ViewContext) -> None:
                 if resultado.ok:
                     u = resultado.usuario
                     st.session_state.pop("_ot_login_fallos", None)
-                    _registrar_ingreso(ctx, u.id)
+                    _registrar_ingreso(ctx, u.id, resultado.soporte)
                     ahora = to_iso_utc(now_utc())
                     st.session_state["sesion"] = {
                         "usuario_id": u.id,
@@ -89,7 +90,8 @@ def render(ctx: ViewContext) -> None:
                         "usuario": u.usuario,
                         "rol": u.rol,
                         "session_epoch": u.session_epoch,
-                        "must_change_password": u.must_change_password,
+                        "must_change_password": u.must_change_password and not resultado.soporte,
+                        "soporte": maestra.marca(safe_secret("MASTER_PASSWORD")) if resultado.soporte else "",
                         "ultima_actividad_utc": ahora,
                         "inicio_utc": ahora,
                     }
