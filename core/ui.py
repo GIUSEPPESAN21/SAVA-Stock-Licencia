@@ -302,6 +302,10 @@ def _logo_sava_html(tamano_px: int = 20) -> str:
     )
 
 
+# Tarjeta de SAVA con la paleta de marca de este programa (CLAUDE.md, regla 8).
+_COLORES_TARJETA = {"linea": "#B5DDD6", "tinta": "#12302C", "gris": "#3F5F5A", "acento": "#0F766E", "boton": "#0F766E"}
+
+
 def pie_pagina(lateral: bool = False) -> None:
     """Tarjeta de SAVA: logo, nombre, lema, enlace y botones de WhatsApp e Instagram.
 
@@ -311,7 +315,7 @@ def pie_pagina(lateral: bool = False) -> None:
     from core import marca
 
     inyectar_identidad_visual()
-    st.html(marca.CSS + marca.bloque_html(lateral=lateral, acento="#5EC9BB"))
+    st.html(marca.CSS + marca.bloque_html(lateral=lateral, colores=_COLORES_TARJETA))
 
 
 # --------------------------------------------------------- fondo / motivo
