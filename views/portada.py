@@ -156,4 +156,4 @@ def portada(logo_sava_blanco: Path, negocio: str, pie: bool = True) -> Iterator[
                 f"rel='noopener noreferrer'>Escríbanos por WhatsApp {escape(sava.TELEFONO)}</a></div>"
             )
     if pie:
-        st.html(marca.CSS + marca.bloque_html(acento="#5EC9BB"))
+        st.html(marca.CSS + marca.bloque_html())
